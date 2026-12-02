@@ -4,3 +4,6 @@ compatibility_date = "2026-08-31"
 [assets]
 directory = "./dist"
 not_found_handling = "single-page-application"
+
+# Necessário para os builds de pré-visualização dos branches (npx wrangler preview)
+[previews]
