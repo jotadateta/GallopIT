@@ -49,6 +49,16 @@ interface LogEntry {
 
 type TabType = 'boxes' | 'modes' | 'logs' | 'simulator';
 
+// Monograma da marca
+const Brand = ({ size = 'md' }: { size?: 'md' | 'lg' }) => (
+  <div
+    className={`${size === 'lg' ? 'w-12 h-12 text-xl rounded-2xl' : 'w-9 h-9 text-base rounded-xl'} bg-primary text-on-primary flex items-center justify-center font-semibold shrink-0`}
+    aria-hidden="true"
+  >
+    G
+  </div>
+);
+
 export default function App() {
   // Authentication State
   const [isAuthenticated, setIsAuthenticated] = useState<boolean>(() => {
@@ -453,14 +463,6 @@ export default function App() {
     'w-full h-12 px-3.5 rounded-xl bg-surface border border-line-strong text-ink text-base placeholder:text-ink-3 focus:outline-none focus:border-primary focus:ring-2 focus:ring-primary/20 transition-colors';
   const label = 'block text-sm font-medium text-ink-2 mb-1.5';
 
-  const Brand = ({ size = 'md' }: { size?: 'md' | 'lg' }) => (
-    <div
-      className={`${size === 'lg' ? 'w-12 h-12 text-xl rounded-2xl' : 'w-9 h-9 text-base rounded-xl'} bg-primary text-on-primary flex items-center justify-center font-semibold shrink-0`}
-      aria-hidden="true"
-    >
-      G
-    </div>
-  );
 
   // ==============================================================================
   // ECRÃ DE AUTENTICAÇÃO
