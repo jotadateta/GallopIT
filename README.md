@@ -22,6 +22,8 @@ GallopIT/
 │   ├── manual_instrucoes.tex  # Manual oficial de instalação e suporte telefónico (LaTeX)
 │   ├── manual_instalacao_cliente_mvp.md # Guia de campo para o técnico
 │   ├── manual_utilizador.md   # Especificação operacional, RBAC e tópicos MQTT
+│   ├── design-system.md       # Design system da web app (cores, tipografia, padrões)
+│   ├── ui/                    # Capturas de referência da interface
 │   ├── plano_validacao_mvp.md # Plano de validação do MVP
 │   ├── gestao_tarefas_hardware.md # Plano de ação de hardware e mecânica
 │   ├── business_plan.md/.tex  # Plano de negócios (SaaS)
