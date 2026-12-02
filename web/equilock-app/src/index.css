@@ -1,99 +1,159 @@
 @import "tailwindcss";
 
+/*
+ * GallopIT: design system "cavalariça calma".
+ * Minimalismo funcional: linho, carvão, verde-floresta e couro.
+ * Os componentes usam só estes tokens semânticos (bg-canvas, text-ink, bg-primary...),
+ * nunca cores Tailwind cruas, para que o modo escuro funcione sozinho.
+ * Documentação: docs/design-system.md
+ */
+
+:root {
+  --canvas: #faf9f6;
+  --surface: #ffffff;
+  --subtle: #f5f5f4;
+  --line: #e7e5e4;
+  --line-strong: #d6d3d1;
+
+  --ink: #1c1917;
+  --ink-2: #57534e;
+  --ink-3: #78716c;
+
+  --primary: #2f5d3a;
+  --primary-hover: #264b2f;
+  --on-primary: #ffffff;
+  --primary-soft: #e9f1eb;
+  --primary-ink: #2f5d3a;
+
+  --accent: #a16207;
+  --accent-soft: #fbf3e2;
+  --accent-ink: #854d0e;
+
+  --danger: #b91c1c;
+  --danger-soft: #fdeded;
+
+  color-scheme: light;
+}
+
+@media (prefers-color-scheme: dark) {
+  :root {
+    --canvas: #131211;
+    --surface: #1c1b19;
+    --subtle: #252321;
+    --line: #2e2b28;
+    --line-strong: #44403c;
+
+    --ink: #f5f5f4;
+    --ink-2: #b5afa9;
+    --ink-3: #8f8882;
+
+    --primary: #86b391;
+    --primary-hover: #9cc4a5;
+    --on-primary: #0f1a11;
+    --primary-soft: #1e2a21;
+    --primary-ink: #9cc4a5;
+
+    --accent: #d9a441;
+    --accent-soft: #2b2316;
+    --accent-ink: #e3b65c;
+
+    --danger: #f87171;
+    --danger-soft: #2c1818;
+
+    color-scheme: dark;
+  }
+}
+
+@theme inline {
+  --color-canvas: var(--canvas);
+  --color-surface: var(--surface);
+  --color-subtle: var(--subtle);
+  --color-line: var(--line);
+  --color-line-strong: var(--line-strong);
+  --color-ink: var(--ink);
+  --color-ink-2: var(--ink-2);
+  --color-ink-3: var(--ink-3);
+  --color-primary: var(--primary);
+  --color-primary-hover: var(--primary-hover);
+  --color-on-primary: var(--on-primary);
+  --color-primary-soft: var(--primary-soft);
+  --color-primary-ink: var(--primary-ink);
+  --color-accent: var(--accent);
+  --color-accent-soft: var(--accent-soft);
+  --color-accent-ink: var(--accent-ink);
+  --color-danger: var(--danger);
+  --color-danger-soft: var(--danger-soft);
+
+  --font-sans: 'Inter', system-ui, -apple-system, 'Segoe UI', sans-serif;
+  --font-mono: 'JetBrains Mono', ui-monospace, 'SFMono-Regular', Menlo, monospace;
+}
+
 @layer base {
-  h1, h2, h3, h4, .font-heading {
-    font-family: 'Inter', 'Plus Jakarta Sans', system-ui, sans-serif;
-    letter-spacing: -0.02em;
+  html {
+    -webkit-text-size-adjust: 100%;
   }
+
   body {
-    font-family: 'Inter', 'Plus Jakarta Sans', system-ui, -apple-system, sans-serif;
-    background-color: #ffffff;
-    color: #374151;
+    background-color: var(--canvas);
+    color: var(--ink);
+    font-family: var(--font-sans);
+    font-feature-settings: 'cv11', 'ss01';
+    -webkit-font-smoothing: antialiased;
+  }
+
+  h1, h2, h3 {
+    letter-spacing: -0.015em;
+    text-wrap: balance;
+  }
+
+  ::selection {
+    background-color: var(--primary-soft);
+    color: var(--ink);
+  }
+
+  :focus-visible {
+    outline: 2px solid var(--primary);
+    outline-offset: 2px;
+  }
+
+  button:not(:disabled),
+  [role='button']:not(:disabled) {
+    cursor: pointer;
+  }
+
+  button:disabled {
+    cursor: not-allowed;
   }
 }
 
-/* Custom Nordic Minimalist Utility Classes */
-.bg-sage-50 {
-  background-color: #f4f8f4;
-}
-.bg-sage-100 {
-  background-color: #e6f4ea;
-}
-.bg-sage-200 {
-  background-color: #d1e6d3;
-}
-.bg-sage-300 {
-  background-color: #b7dbb9;
-}
-.bg-sage-accent {
-  background-color: #a3c9a8;
-}
-.bg-sage-dark {
-  background-color: #7da883;
+/* Barra de progresso do pulso de 4 s da solenoide */
+@keyframes pulse-progress {
+  from { transform: scaleX(1); }
+  to { transform: scaleX(0); }
 }
 
-.text-sage-dark {
-  color: #2e5334;
-}
-.text-sage-accent {
-  color: #558b5b;
+.pulse-bar {
+  transform-origin: left;
+  animation: pulse-progress 4s linear forwards;
 }
 
-.card-nordic {
-  background-color: #ffffff;
-  border: 1px solid #f3f4f6;
-  border-radius: 16px;
-  box-shadow: 0 10px 40px rgba(0, 0, 0, 0.02);
-  transition: all 0.2s ease-in-out;
-}
-
-.card-nordic:hover {
-  box-shadow: 0 12px 44px rgba(0, 0, 0, 0.04);
-}
-
-.btn-sage {
-  background-color: #a3c9a8;
-  color: #ffffff;
-  border-radius: 12px;
-  font-weight: 500;
-  transition: all 0.2s ease;
-}
-.btn-sage:hover {
-  background-color: #8fbc8f;
-  transform: translateY(-1px);
-}
-.btn-sage:active {
-  transform: translateY(0);
-}
-
-/* Pulsing dot animation */
-@keyframes pulse-soft {
-  0%, 100% {
-    opacity: 1;
-    transform: scale(1);
-  }
-  50% {
-    opacity: 0.5;
-    transform: scale(1.15);
+@media (prefers-reduced-motion: reduce) {
+  *, *::before, *::after {
+    animation-duration: 0.01ms !important;
+    animation-iteration-count: 1 !important;
+    transition-duration: 0.01ms !important;
   }
 }
 
-.animate-pulse-dot {
-  animation: pulse-soft 2s cubic-bezier(0.4, 0, 0.6, 1) infinite;
-}
-
-/* Custom scrollbar */
+/* Scrollbar discreta */
 ::-webkit-scrollbar {
-  width: 6px;
-  height: 6px;
+  width: 8px;
+  height: 8px;
 }
 ::-webkit-scrollbar-track {
-  background: #f9fafb;
+  background: transparent;
 }
 ::-webkit-scrollbar-thumb {
-  background: #e5e7eb;
+  background: var(--line-strong);
   border-radius: 9999px;
-}
-::-webkit-scrollbar-thumb:hover {
-  background: #d1d5db;
 }
