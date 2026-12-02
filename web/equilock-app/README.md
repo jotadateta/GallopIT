@@ -1,20 +1,22 @@
-<div align="center">
-<img width="1200" height="475" alt="GHBanner" src="https://ai.google.dev/static/site-assets/images/share-ais-513315318.png" />
-</div>
+# GallopIT Web App (equilock-app)
 
-# Run and deploy your AI Studio app
+Painel de controlo das cavalariças: React 19 + Vite 6 + Tailwind 4, MQTT por WebSocket seguro e Supabase (autenticação, RBAC e auditoria).
 
-This contains everything you need to run your app locally.
+## Correr localmente
 
-View your app in AI Studio: https://ai.studio/apps/2843e732-4067-42be-bfcd-e5aa720d61e2
+Requisitos: Node.js 20+ (ou Bun).
 
-## Run Locally
+```bash
+npm install
+npm run dev      # http://localhost:3000
+npm run lint     # verificação de tipos (tsc --noEmit)
+npm run build    # gera dist/
+```
 
-**Prerequisites:**  Node.js
+## Deploy
 
+Cloudflare Workers (assets estáticos), configurado em `wrangler.toml` (projeto `gallopit`). Ver o README na raiz do repositório.
 
-1. Install dependencies:
-   `npm install`
-2. Set the `GEMINI_API_KEY` in [.env.local](.env.local) to your Gemini API key
-3. Run the app:
-   `npm run dev`
+## Base de dados
+
+O esquema Supabase com RBAC está em `supabase_schema_rbac.sql`.

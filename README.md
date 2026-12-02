@@ -14,31 +14,38 @@ O **GallopIT v1.0** é uma plataforma IoT completa para gestão inteligente de b
 ## 📁 Estrutura do Repositório
 
 ```text
-Projeto-GallopIT/
-├── README.md                          # Visão geral e guia do projeto GallopIT v1.0 Estável
+GallopIT/
+├── README.md                  # Este ficheiro
+├── CLAUDE.md                  # Contexto do projeto para o Claude
 ├── docs/
-│   ├── manual_instrucoes.tex          # 📄 Manual Oficial de Instalação e Suporte Telefónico em LaTeX
-│   ├── manual_instalacao_cliente_mvp.md # 📘 Guia de Campo para o Técnico & App Mobile MQTT
-│   ├── manual_utilizador.md           # Especificações operacionais e lógica do sistema
-│   ├── prompt_google_ai_studio.md     # Prompt Mestre para a Web App
-│   └── business_plan.md               # Plano de negócios e modelo de subscrição SaaS
-├── firmware/
-│   ├── platformio.ini                 # Configuração de compilação PlatformIO (ESP32)
-│   └── src/
-│       ├── config.h                   # Pinos, segredos de auth, Active-LOW e tempos de pulso
-│       └── main.cpp                   # Firmware C++ v2.3 / v1.0 Estável (NVS, MQTT 1024B, Latch, AP)
-├── web/
-│   └── equilock-app/                  # 🌐 Web App React 19 + Vite 6 + Tailwind + WSS MQTT
-│       ├── src/                       # Código fonte TypeScript (App.tsx, components/, lib/)
-│       ├── package.json               # Dependências da Web App
-│       ├── wrangler.toml              # Configuração Cloudflare Deploy
-│       └── supabase_schema_rbac.sql   # Schema de base de dados Supabase com RBAC
-├── Python-Tester/
-│   ├── README.md                      # Instruções do utilitário de testes CLI
-│   └── gallopit_tester.py             # Script interativo Python para monitorização MQTT
-└── mqtt/
-    └── README.md                      # Especificação e topologia dos tópicos MQTT
+│   ├── GallopIT.pdf           # Manual compilado (a partir de manual_instrucoes.tex)
+│   ├── manual_instrucoes.tex  # Manual oficial de instalação e suporte telefónico (LaTeX)
+│   ├── manual_instalacao_cliente_mvp.md # Guia de campo para o técnico
+│   ├── manual_utilizador.md   # Especificação operacional, RBAC e tópicos MQTT
+│   ├── plano_validacao_mvp.md # Plano de validação do MVP
+│   ├── gestao_tarefas_hardware.md # Plano de ação de hardware e mecânica
+│   ├── business_plan.md/.tex  # Plano de negócios (SaaS)
+│   └── prompts/               # Prompts usados para gerar a web app (AI Studio)
+├── firmware/                  # ESP32 (PlatformIO, Arduino)
+│   ├── platformio.ini
+│   └── src/config.h, main.cpp # Pinos, tempos, segredo de provisionamento / firmware
+├── web/equilock-app/          # Web app React 19 + Vite 6 + Tailwind (Cloudflare)
+├── Python-Tester/             # Tester MQTT interativo (paho-mqtt)
+└── mqtt/                      # Notas de configuração do broker
 ```
+
+## ⚡ Arranque rápido
+
+| Parte | Comandos |
+| :--- | :--- |
+| Web app | `cd web/equilock-app && npm install && npm run dev` |
+| Firmware | `cd firmware && pio run -t upload && pio device monitor` |
+| Tester | `cd Python-Tester && pip install -r requirements.txt && python gallopit_tester.py` |
+| Manual PDF | `cd docs && pdflatex manual_instrucoes.tex` |
+
+## 🔐 Configuração fora do repositório
+
+Não há ficheiros `.env` obrigatórios. Segredos novos vão para `.env.local` (web) ou para um `secrets.h` local (firmware), ambos ignorados pelo git. As credenciais do Supabase, do Cloudflare e do GitHub configuram-se nos respetivos painéis.
 
 ---
 

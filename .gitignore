@@ -1,0 +1,40 @@
+# Segredos e configuração local (nunca publicar)
+.env
+.env.*
+!.env.example
+*.local
+secrets.h
+credentials*.json
+
+# Node / Vite
+node_modules/
+dist/
+build/
+coverage/
+*.log
+.aistudio/
+
+# PlatformIO / firmware
+.pio/
+.pioenvs/
+.piolibdeps/
+
+# Python
+__pycache__/
+*.pyc
+.venv/
+venv/
+
+# LaTeX (o PDF final é publicado em docs/)
+*.aux
+*.out
+*.toc
+*.synctex.gz
+*.fls
+*.fdb_latexmk
+
+# Editores e SO
+.vscode/
+.idea/
+.DS_Store
+Thumbs.db
