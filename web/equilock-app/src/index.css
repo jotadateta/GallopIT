@@ -1,99 +1,236 @@
 @import "tailwindcss";
 
+/*
+ * GallopIT: design system "Clube equestre".
+ * Verde-floresta, creme e latão, com títulos em serifa. Inspirado nas
+ * cavalariças e clubes hípicos clássicos, mas legível ao telemóvel no estábulo.
+ * Os componentes usam só estes tokens semânticos (bg-canvas, text-ink, bg-primary...),
+ * nunca cores Tailwind cruas, para que o modo escuro funcione sozinho.
+ * Documentação: docs/design-system.md
+ */
+
+:root {
+  --canvas: #f5f0e6;
+  --surface: #fffdf8;
+  --subtle: #ede5d6;
+  --line: #e2d8c5;
+  --line-strong: #cbbd9f;
+
+  --ink: #17261d;
+  --ink-2: #46564b;
+  --ink-3: #5f6c62;
+
+  --primary: #1f3d2b;
+  --primary-hover: #163022;
+  --on-primary: #f5f0e6;
+  --primary-soft: #e1eadf;
+  --primary-ink: #1f3d2b;
+
+  --accent: #a4661a;
+  --accent-soft: #f6e8cf;
+  --accent-ink: #7a4b10;
+
+  --brass: #a88449;
+  --brass-soft: #efe3c8;
+
+  --band: #1a3324;
+  --band-2: #22402e;
+  --on-band: #f3ecdd;
+  --on-band-2: #b9c6b8;
+
+  --danger: #a3261c;
+  --danger-soft: #f8e3df;
+
+  color-scheme: light;
+}
+
+@media (prefers-color-scheme: dark) {
+  :root {
+    --canvas: #0e1813;
+    --surface: #14221a;
+    --subtle: #1b2c22;
+    --line: #25372c;
+    --line-strong: #364b3e;
+
+    --ink: #f1ebdd;
+    --ink-2: #c2bba9;
+    --ink-3: #95a096;
+
+    --primary: #c9a96a;
+    --primary-hover: #d8bb80;
+    --on-primary: #13201a;
+    --primary-soft: #26301f;
+    --primary-ink: #d9bf86;
+
+    --accent: #e0a458;
+    --accent-soft: #2e2416;
+    --accent-ink: #e8b873;
+
+    --brass: #c9a96a;
+    --brass-soft: #2a2a1d;
+
+    --band: #0a120e;
+    --band-2: #13201a;
+    --on-band: #f1ebdd;
+    --on-band-2: #9fac9f;
+
+    --danger: #f08a7e;
+    --danger-soft: #301a17;
+
+    color-scheme: dark;
+  }
+}
+
+@theme inline {
+  --color-canvas: var(--canvas);
+  --color-surface: var(--surface);
+  --color-subtle: var(--subtle);
+  --color-line: var(--line);
+  --color-line-strong: var(--line-strong);
+  --color-ink: var(--ink);
+  --color-ink-2: var(--ink-2);
+  --color-ink-3: var(--ink-3);
+  --color-primary: var(--primary);
+  --color-primary-hover: var(--primary-hover);
+  --color-on-primary: var(--on-primary);
+  --color-primary-soft: var(--primary-soft);
+  --color-primary-ink: var(--primary-ink);
+  --color-accent: var(--accent);
+  --color-accent-soft: var(--accent-soft);
+  --color-accent-ink: var(--accent-ink);
+  --color-brass: var(--brass);
+  --color-brass-soft: var(--brass-soft);
+  --color-band: var(--band);
+  --color-band-2: var(--band-2);
+  --color-on-band: var(--on-band);
+  --color-on-band-2: var(--on-band-2);
+  --color-danger: var(--danger);
+  --color-danger-soft: var(--danger-soft);
+
+  --font-sans: 'Inter', system-ui, -apple-system, 'Segoe UI', sans-serif;
+  --font-display: 'Playfair Display', 'Georgia', serif;
+  --font-mono: 'JetBrains Mono', ui-monospace, 'SFMono-Regular', Menlo, monospace;
+}
+
 @layer base {
-  h1, h2, h3, h4, .font-heading {
-    font-family: 'Inter', 'Plus Jakarta Sans', system-ui, sans-serif;
-    letter-spacing: -0.02em;
+  html {
+    -webkit-text-size-adjust: 100%;
   }
+
   body {
-    font-family: 'Inter', 'Plus Jakarta Sans', system-ui, -apple-system, sans-serif;
-    background-color: #ffffff;
-    color: #374151;
+    background-color: var(--canvas);
+    color: var(--ink);
+    font-family: var(--font-sans);
+    font-feature-settings: 'cv11', 'ss01';
+    -webkit-font-smoothing: antialiased;
+  }
+
+  /* Grão de papel muito subtil, dá textura ao creme */
+  body::before {
+    content: '';
+    position: fixed;
+    inset: 0;
+    pointer-events: none;
+    z-index: 0;
+    opacity: 0.35;
+    background-image: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='160' height='160'%3E%3Cfilter id='n'%3E%3CfeTurbulence type='fractalNoise' baseFrequency='.9' numOctaves='2' stitchTiles='stitch'/%3E%3CfeColorMatrix values='0 0 0 0 0 0 0 0 0 0 0 0 0 0 0 0 0 0 .06 0'/%3E%3C/filter%3E%3Crect width='100%25' height='100%25' filter='url(%23n)'/%3E%3C/svg%3E");
+  }
+
+  #root {
+    position: relative;
+    z-index: 1;
+  }
+
+  h1, h2, h3 {
+    text-wrap: balance;
+  }
+
+  ::selection {
+    background-color: var(--brass-soft);
+    color: var(--ink);
+  }
+
+  :focus-visible {
+    outline: 2px solid var(--brass);
+    outline-offset: 2px;
+  }
+
+  button:not(:disabled),
+  [role='button']:not(:disabled) {
+    cursor: pointer;
+  }
+
+  button:disabled {
+    cursor: not-allowed;
   }
 }
 
-/* Custom Nordic Minimalist Utility Classes */
-.bg-sage-50 {
-  background-color: #f4f8f4;
-}
-.bg-sage-100 {
-  background-color: #e6f4ea;
-}
-.bg-sage-200 {
-  background-color: #d1e6d3;
-}
-.bg-sage-300 {
-  background-color: #b7dbb9;
-}
-.bg-sage-accent {
-  background-color: #a3c9a8;
-}
-.bg-sage-dark {
-  background-color: #7da883;
-}
-
-.text-sage-dark {
-  color: #2e5334;
-}
-.text-sage-accent {
-  color: #558b5b;
-}
-
-.card-nordic {
-  background-color: #ffffff;
-  border: 1px solid #f3f4f6;
-  border-radius: 16px;
-  box-shadow: 0 10px 40px rgba(0, 0, 0, 0.02);
-  transition: all 0.2s ease-in-out;
-}
-
-.card-nordic:hover {
-  box-shadow: 0 12px 44px rgba(0, 0, 0, 0.04);
-}
-
-.btn-sage {
-  background-color: #a3c9a8;
-  color: #ffffff;
-  border-radius: 12px;
-  font-weight: 500;
-  transition: all 0.2s ease;
-}
-.btn-sage:hover {
-  background-color: #8fbc8f;
-  transform: translateY(-1px);
-}
-.btn-sage:active {
-  transform: translateY(0);
-}
-
-/* Pulsing dot animation */
-@keyframes pulse-soft {
-  0%, 100% {
-    opacity: 1;
-    transform: scale(1);
+@layer components {
+  .font-display {
+    font-family: var(--font-display);
+    letter-spacing: -0.01em;
   }
-  50% {
-    opacity: 0.5;
-    transform: scale(1.15);
+
+  .eyebrow {
+    font-size: 0.6875rem;
+    font-weight: 600;
+    letter-spacing: 0.14em;
+    text-transform: uppercase;
+  }
+
+  /* Filete de latão: o detalhe de "selaria" que atravessa a app */
+  .brass-rule {
+    height: 1px;
+    background: linear-gradient(90deg, transparent, var(--brass) 20%, var(--brass) 80%, transparent);
+    opacity: 0.6;
+  }
+
+  .card-premium {
+    background-color: var(--surface);
+    border: 1px solid var(--line);
+    border-radius: 1.25rem;
+    box-shadow: 0 1px 0 rgba(255, 255, 255, 0.6) inset, 0 1px 2px rgba(23, 38, 29, 0.04), 0 12px 32px -16px rgba(23, 38, 29, 0.18);
   }
 }
 
-.animate-pulse-dot {
-  animation: pulse-soft 2s cubic-bezier(0.4, 0, 0.6, 1) infinite;
+/* Barra de progresso do pulso de 4 s da solenoide */
+@keyframes pulse-progress {
+  from { transform: scaleX(1); }
+  to { transform: scaleX(0); }
 }
 
-/* Custom scrollbar */
+.pulse-bar {
+  transform-origin: left;
+  animation: pulse-progress 4s linear forwards;
+}
+
+/* Entrada suave dos cartões */
+@keyframes rise {
+  from { opacity: 0; transform: translateY(8px); }
+  to { opacity: 1; transform: none; }
+}
+
+.rise {
+  animation: rise 420ms cubic-bezier(0.2, 0.7, 0.2, 1) both;
+}
+
+@media (prefers-reduced-motion: reduce) {
+  *, *::before, *::after {
+    animation-duration: 0.01ms !important;
+    animation-iteration-count: 1 !important;
+    transition-duration: 0.01ms !important;
+  }
+}
+
+/* Scrollbar discreta */
 ::-webkit-scrollbar {
-  width: 6px;
-  height: 6px;
+  width: 8px;
+  height: 8px;
 }
 ::-webkit-scrollbar-track {
-  background: #f9fafb;
+  background: transparent;
 }
 ::-webkit-scrollbar-thumb {
-  background: #e5e7eb;
+  background: var(--line-strong);
   border-radius: 9999px;
-}
-::-webkit-scrollbar-thumb:hover {
-  background: #d1d5db;
 }

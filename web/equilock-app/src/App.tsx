@@ -8,28 +8,20 @@ import {
   Activity,
   Zap,
   RefreshCw,
-  Sparkles,
   Trash2,
   Copy,
   Cpu,
-  Sliders,
-  RotateCcw,
-  Layers,
   Settings,
   X,
   Play,
   Square,
-  ChevronRight,
-  ShieldCheck,
   CheckCircle2,
   Calendar,
-  SlidersHorizontal,
-  Smartphone,
-  User,
   Eye,
   EyeOff,
   LogOut,
-  AlertCircle
+  AlertCircle,
+  LayoutGrid
 } from 'lucide-react';
 import { GallopItMqttClient } from './lib/mqttClient';
 import { Esp32FullStatePayload } from './types';
@@ -56,6 +48,73 @@ interface LogEntry {
 }
 
 type TabType = 'boxes' | 'modes' | 'logs' | 'simulator';
+
+// ==============================================================================
+// Identidade visual: ferradura (marca) e porta de box ilustrada
+// ==============================================================================
+const Horseshoe = ({ className = '' }: { className?: string }) => (
+  <svg viewBox="0 0 32 32" fill="none" className={className} aria-hidden="true">
+    <path
+      d="M9 27c-3.2-2.6-5-6.6-5-11.2C4 9.1 9.4 4 16 4s12 5.1 12 11.8c0 4.6-1.8 8.6-5 11.2"
+      stroke="currentColor"
+      strokeWidth="3.4"
+      strokeLinecap="round"
+    />
+    <g fill="currentColor" opacity=".55">
+      <circle cx="7.6" cy="20.5" r="1" />
+      <circle cx="7.4" cy="14" r="1" />
+      <circle cx="11" cy="8.4" r="1" />
+      <circle cx="21" cy="8.4" r="1" />
+      <circle cx="24.6" cy="14" r="1" />
+      <circle cx="24.4" cy="20.5" r="1" />
+    </g>
+  </svg>
+);
+
+const BrandMark = ({ size = 'md' }: { size?: 'md' | 'lg' }) => (
+  <div
+    className={`${
+      size === 'lg' ? 'w-16 h-16 rounded-2xl' : 'w-10 h-10 rounded-xl'
+    } flex items-center justify-center shrink-0 border border-brass/50 bg-band-2 text-brass`}
+    aria-hidden="true"
+  >
+    <Horseshoe className={size === 'lg' ? 'w-9 h-9' : 'w-6 h-6'} />
+  </div>
+);
+
+// Porta de box "holandesa" (meia-porta). Fechada: tábuas e travessa em X.
+// Aberta: a folha roda para o lado e mostra o interior.
+const StallDoor = ({ open, className = '' }: { open: boolean; className?: string }) => (
+  <svg viewBox="0 0 64 64" fill="none" className={className} aria-hidden="true">
+    <path d="M8 60V12a4 4 0 0 1 4-4h40a4 4 0 0 1 4 4v48" stroke="currentColor" strokeWidth="2" opacity=".5" />
+    <path d="M4 60h56" stroke="currentColor" strokeWidth="2" strokeLinecap="round" opacity=".5" />
+    {open ? (
+      <>
+        <rect x="12" y="12" width="40" height="48" rx="1.5" fill="currentColor" opacity=".08" />
+        <path d="M12 12l11 4v40l-11 4z" fill="var(--surface)" stroke="currentColor" strokeWidth="2" strokeLinejoin="round" />
+        <path d="M12 34l11 2" stroke="currentColor" strokeWidth="1.5" opacity=".6" />
+        <circle cx="20" cy="36" r="1.4" fill="var(--brass)" />
+      </>
+    ) : (
+      <>
+        <rect x="12" y="12" width="40" height="21" rx="1.5" stroke="currentColor" strokeWidth="2" />
+        <path d="M22 12v21M32 12v21M42 12v21" stroke="currentColor" strokeWidth="1.2" opacity=".35" />
+        <rect x="12" y="35" width="40" height="25" rx="1.5" stroke="currentColor" strokeWidth="2" />
+        <path d="M14 37l36 21M50 37L14 58" stroke="currentColor" strokeWidth="1.5" opacity=".5" />
+        <rect x="45" y="30" width="7" height="8" rx="1.5" fill="var(--brass)" />
+      </>
+    )}
+  </svg>
+);
+
+const ROMAN = ['I', 'II', 'III', 'IV', 'V', 'VI', 'VII', 'VIII'];
+
+const greeting = () => {
+  const h = new Date().getHours();
+  if (h >= 5 && h < 12) return 'Bom dia';
+  if (h >= 12 && h < 20) return 'Boa tarde';
+  return 'Boa noite';
+};
 
 export default function App() {
   // Authentication State
@@ -401,53 +460,137 @@ export default function App() {
   });
 
   // ==============================================================================
-  // LOGIN SCREEN (ECRÃ DE AUTENTICAÇÃO ANTES DE ACEDER AO DASHBOARD)
+  // UI: estado auxiliar só de apresentação
+  // ==============================================================================
+  const [confirmOpenAll, setConfirmOpenAll] = useState(false);
+
+  // A confirmação de "Abrir todas" expira ao fim de 4 s
+  useEffect(() => {
+    if (!confirmOpenAll) return;
+    const t = setTimeout(() => setConfirmOpenAll(false), 4000);
+    return () => clearTimeout(t);
+  }, [confirmOpenAll]);
+
+  // Fechar o modal de definições com Escape
+  useEffect(() => {
+    if (!showSettingsModal) return;
+    const onKey = (e: KeyboardEvent) => {
+      if (e.key === 'Escape') setShowSettingsModal(false);
+    };
+    window.addEventListener('keydown', onKey);
+    return () => window.removeEventListener('keydown', onKey);
+  }, [showSettingsModal]);
+
+  const isOnline = statusConexao === 'online';
+
+  const openSettings = () => {
+    setTempClientId(clientId);
+    setTempMachineId(machineId);
+    setShowSettingsModal(true);
+  };
+
+  // Estado combinado: ligação ao broker + presença do armário
+  const connection = !isOnline
+    ? statusConexao === 'connecting'
+      ? { label: 'A ligar…', dot: 'bg-on-band-2', ok: false }
+      : { label: 'Sem ligação', dot: 'bg-danger', ok: false }
+    : presenceOnline
+    ? { label: 'Armário online', dot: 'bg-[#7fc48f]', ok: true }
+    : { label: 'Armário offline', dot: 'bg-danger', ok: false };
+
+  const tabs: { id: TabType; label: string; icon: React.ReactNode }[] = [
+    { id: 'boxes', label: 'Boxes', icon: <LayoutGrid className="w-5 h-5" aria-hidden="true" /> },
+    { id: 'modes', label: 'Programação', icon: <Clock className="w-5 h-5" aria-hidden="true" /> },
+    { id: 'logs', label: 'Consola', icon: <Terminal className="w-5 h-5" aria-hidden="true" /> },
+    { id: 'simulator', label: 'Simulador', icon: <Cpu className="w-5 h-5" aria-hidden="true" /> }
+  ];
+
+  const abertas = boxes.filter((b) => b.status === 'ABERTA').length;
+
+  // Próxima abertura agendada (a partir das horas de cada box)
+  const nextOpening = (() => {
+    const now = new Date();
+    const nowMin = now.getHours() * 60 + now.getMinutes();
+    const sorted = boxes
+      .map((b) => {
+        const [h, m] = b.agendaHora.split(':').map((n) => parseInt(n, 10));
+        return { box: b, min: (h || 0) * 60 + (m || 0) };
+      })
+      .sort((a, b) => a.min - b.min);
+    if (sorted.length === 0) return null;
+    const next = sorted.find((s) => s.min > nowMin) || sorted[0];
+    return { box: next.box, tomorrow: next.min <= nowMin };
+  })();
+
+  const today = new Date().toLocaleDateString('pt-PT', { weekday: 'long', day: 'numeric', month: 'long' });
+
+  // Classes partilhadas
+  const card = 'card-premium';
+  const btnBase =
+    'inline-flex items-center justify-center gap-2 rounded-xl font-medium text-sm transition-all duration-200 touch-manipulation select-none disabled:opacity-40 active:scale-[0.98]';
+  const btnPrimary = `${btnBase} bg-primary text-on-primary hover:bg-primary-hover shadow-[0_1px_0_rgba(255,255,255,.12)_inset,0_6px_16px_-8px_rgba(23,38,29,.6)]`;
+  const btnSecondary = `${btnBase} bg-surface text-ink border border-line-strong hover:border-brass hover:bg-subtle`;
+  const btnGhost = `${btnBase} text-ink-2 hover:text-ink hover:bg-subtle`;
+  const bandBtn =
+    'items-center justify-center w-11 h-11 rounded-xl text-on-band-2 hover:text-on-band hover:bg-white/5 transition-colors duration-150 disabled:opacity-40 touch-manipulation';
+  const input =
+    'w-full h-12 px-4 rounded-xl bg-surface border border-line-strong text-ink text-base placeholder:text-ink-3 focus:outline-none focus:border-brass focus:ring-4 focus:ring-brass/15 transition-colors';
+  const label = 'block text-sm font-medium text-ink-2 mb-1.5';
+
+  const SectionTitle = ({ eyebrow, title, desc, right }: { eyebrow: string; title: string; desc?: string; right?: React.ReactNode }) => (
+    <div className="flex flex-col sm:flex-row sm:items-end justify-between gap-4">
+      <div>
+        <p className="eyebrow text-brass">{eyebrow}</p>
+        <h2 className="font-display text-3xl font-medium mt-1">{title}</h2>
+        {desc && <p className="text-sm text-ink-2 mt-2 max-w-prose">{desc}</p>}
+      </div>
+      {right}
+    </div>
+  );
+
+  // ==============================================================================
+  // ECRÃ DE AUTENTICAÇÃO
   // ==============================================================================
   if (!isAuthenticated) {
     return (
-      <div className="min-h-screen bg-[#0b1120] text-slate-100 flex items-center justify-center p-4 sm:p-6 font-sans selection:bg-emerald-500 selection:text-slate-950">
-        <div className="w-full max-w-sm sm:max-w-md bg-[#162032] border border-slate-800 rounded-3xl p-6 sm:p-8 shadow-2xl space-y-6 relative overflow-hidden">
-          
-          {/* Ambient decorative glow */}
-          <div className="absolute -top-12 -right-12 w-36 h-36 bg-emerald-500/10 rounded-full blur-3xl pointer-events-none"></div>
-          <div className="absolute -bottom-12 -left-12 w-36 h-36 bg-teal-500/10 rounded-full blur-3xl pointer-events-none"></div>
-
-          {/* Header & Logo */}
-          <div className="text-center space-y-3">
-            <div className="w-14 h-14 mx-auto rounded-2xl bg-gradient-to-br from-emerald-500 to-teal-700 flex items-center justify-center text-slate-950 shadow-lg shadow-emerald-500/20">
-              <ShieldCheck className="w-8 h-8 stroke-[2.3]" />
-            </div>
-            <div>
-              <h1 className="text-xl sm:text-2xl font-black text-white tracking-tight font-heading">
-                GallopIT <span className="text-emerald-400 font-mono text-sm font-semibold">v1.0</span>
-              </h1>
-              <p className="text-xs text-slate-400 mt-1">
-                Controlo Seguro de Cavalariças IoT
-              </p>
-            </div>
+      <div className="min-h-screen grid lg:grid-cols-2">
+        {/* Painel de marca */}
+        <div className="relative overflow-hidden bg-band text-on-band px-6 pt-14 pb-10 lg:p-16 flex flex-col justify-between gap-10">
+          <Horseshoe className="absolute -right-24 -bottom-24 w-[28rem] h-[28rem] text-brass opacity-[0.07] rotate-12 pointer-events-none" />
+          <div className="flex items-center gap-3 relative">
+            <BrandMark />
+            <span className="font-display text-xl">GallopIT</span>
           </div>
+          <div className="relative max-w-md">
+            <p className="eyebrow text-brass">Cavalariça inteligente</p>
+            <h1 className="font-display text-4xl lg:text-5xl leading-[1.1] mt-3">
+              As boxes <span className="whitespace-nowrap">abrem-se</span> a horas.
+              <span className="block italic text-brass">Os cavalos agradecem.</span>
+            </h1>
+            <p className="text-on-band-2 mt-5 text-base hidden sm:block">
+              Controlo das fechaduras, sequências e horários do armário, onde quer que esteja.
+            </p>
+          </div>
+          <p className="relative text-xs text-on-band-2 hidden lg:block">GallopIT v1.0</p>
+        </div>
 
-          {/* Error Alert */}
-          {loginError && (
-            <div className="p-3.5 rounded-2xl bg-rose-950/80 border border-rose-600/70 text-rose-300 text-xs flex items-center space-x-2 animate-in fade-in duration-150">
-              <AlertCircle className="w-4 h-4 shrink-0 text-rose-400" />
-              <span>{loginError}</span>
-            </div>
-          )}
+        {/* Formulário */}
+        <div className="flex items-center justify-center px-4 py-10 sm:py-16">
+          <div className="w-full max-w-sm">
+            <h2 className="font-display text-3xl font-medium">Entrar</h2>
+            <p className="text-sm text-ink-2 mt-2">Use as credenciais da sua cavalariça.</p>
+            <div className="brass-rule my-7" />
 
-          {/* Login Form */}
-          <form onSubmit={handleLogin} className="space-y-4">
-            <div className="space-y-1.5">
-              <label className="text-xs font-semibold text-slate-300 uppercase tracking-wider block">
-                Utilizador
-              </label>
-              <div className="relative">
-                <div className="absolute inset-y-0 left-0 pl-3.5 flex items-center pointer-events-none text-slate-500">
-                  <User className="w-4 h-4" />
-                </div>
+            <form onSubmit={handleLogin} className="space-y-5" noValidate>
+              <div>
+                <label htmlFor="login-user" className={label}>
+                  Utilizador
+                </label>
                 <input
+                  id="login-user"
                   type="text"
                   required
+                  autoComplete="username"
                   autoCapitalize="none"
                   autoCorrect="off"
                   value={loginUser}
@@ -455,896 +598,672 @@ export default function App() {
                     setLoginUser(e.target.value);
                     if (loginError) setLoginError('');
                   }}
-                  placeholder="Nome de utilizador"
-                  className="w-full pl-10 pr-3.5 py-3 rounded-2xl bg-slate-900 border border-slate-700 text-slate-100 text-sm focus:outline-none focus:border-emerald-500 transition-colors"
+                  className={input}
                 />
               </div>
-            </div>
 
-            <div className="space-y-1.5">
-              <label className="text-xs font-semibold text-slate-300 uppercase tracking-wider block">
-                Palavra-passe
-              </label>
-              <div className="relative">
-                <div className="absolute inset-y-0 left-0 pl-3.5 flex items-center pointer-events-none text-slate-500">
-                  <Lock className="w-4 h-4" />
+              <div>
+                <label htmlFor="login-pass" className={label}>
+                  Palavra-passe
+                </label>
+                <div className="relative">
+                  <input
+                    id="login-pass"
+                    type={showPassword ? 'text' : 'password'}
+                    required
+                    autoComplete="current-password"
+                    value={loginPass}
+                    onChange={(e) => {
+                      setLoginPass(e.target.value);
+                      if (loginError) setLoginError('');
+                    }}
+                    aria-invalid={!!loginError}
+                    aria-describedby={loginError ? 'login-error' : undefined}
+                    className={`${input} pr-12`}
+                  />
+                  <button
+                    type="button"
+                    onClick={() => setShowPassword(!showPassword)}
+                    className="absolute inset-y-0 right-0 w-12 flex items-center justify-center text-ink-3 hover:text-ink rounded-r-xl"
+                    aria-label={showPassword ? 'Esconder palavra-passe' : 'Mostrar palavra-passe'}
+                  >
+                    {showPassword ? <EyeOff className="w-4 h-4" /> : <Eye className="w-4 h-4" />}
+                  </button>
                 </div>
-                <input
-                  type={showPassword ? 'text' : 'password'}
-                  required
-                  value={loginPass}
-                  onChange={(e) => {
-                    setLoginPass(e.target.value);
-                    if (loginError) setLoginError('');
-                  }}
-                  placeholder="••••••••"
-                  className="w-full pl-10 pr-11 py-3 rounded-2xl bg-slate-900 border border-slate-700 text-slate-100 text-sm focus:outline-none focus:border-emerald-500 transition-colors"
-                />
-                <button
-                  type="button"
-                  onClick={() => setShowPassword(!showPassword)}
-                  className="absolute inset-y-0 right-0 pr-3.5 flex items-center text-slate-500 hover:text-slate-300 cursor-pointer"
-                  tabIndex={-1}
-                >
-                  {showPassword ? <EyeOff className="w-4 h-4" /> : <Eye className="w-4 h-4" />}
-                </button>
+                {loginError && (
+                  <p id="login-error" role="alert" className="mt-2 text-sm text-danger flex items-start gap-1.5">
+                    <AlertCircle className="w-4 h-4 mt-0.5 shrink-0" aria-hidden="true" />
+                    <span>{loginError}</span>
+                  </p>
+                )}
               </div>
-            </div>
 
-            <button
-              type="submit"
-              className="w-full py-3.5 px-4 rounded-2xl bg-gradient-to-r from-emerald-500 to-teal-600 hover:from-emerald-400 hover:to-teal-500 text-slate-950 font-extrabold text-sm flex items-center justify-center space-x-2 transition-all shadow-lg active:scale-95 cursor-pointer touch-manipulation mt-2"
-            >
-              <Lock className="w-4 h-4 stroke-[2.5]" />
-              <span>Entrar no Sistema</span>
-            </button>
-          </form>
-
-          {/* Footer note */}
-          <div className="text-center pt-2">
-            <span className="text-[11px] text-slate-400 font-mono">
-              Acesso protegido contra comandos não autorizados
-            </span>
+              <button type="submit" className={`${btnPrimary} w-full h-12 text-base`}>
+                Entrar
+              </button>
+            </form>
           </div>
-
         </div>
       </div>
     );
   }
 
   // ==============================================================================
-  // AUTHENTICATED DASHBOARD
+  // PAINEL
   // ==============================================================================
   return (
-    <div className="min-h-screen bg-[#0b1120] text-slate-100 flex flex-col justify-between font-sans selection:bg-emerald-500 selection:text-slate-950 pb-24 md:pb-10">
-
-      {/* ==============================================================================
-          1. STICKY TOP APP BAR (MOBILE FIRST & DESKTOP HEADER)
-         ============================================================================== */}
-      <header className="sticky top-0 z-30 bg-[#0f172a]/95 backdrop-blur-md border-b border-slate-800 shadow-lg px-3.5 sm:px-6 py-2.5 sm:py-3.5 transition-all">
-        <div className="max-w-5xl mx-auto flex items-center justify-between gap-2.5">
-          
-          {/* Brand & Target Pill */}
-          <div className="flex items-center space-x-2.5 min-w-0">
-            <div className="w-9 h-9 sm:w-10 sm:h-10 rounded-xl bg-gradient-to-br from-emerald-500 to-teal-700 flex items-center justify-center text-slate-950 shadow-md shrink-0">
-              <Cpu className="w-5 h-5 sm:w-5 sm:h-5 stroke-[2.5]" />
-            </div>
-
+    <div className="min-h-screen text-ink flex flex-col pb-24 sm:pb-16">
+      {/* Cabeçalho (faixa verde-floresta) */}
+      <header className="sticky top-0 z-30 bg-band text-on-band shadow-[0_1px_0_rgba(168,132,73,.35)]">
+        <div className="max-w-5xl mx-auto px-4 sm:px-6 h-16 flex items-center justify-between gap-3">
+          <div className="flex items-center gap-3 min-w-0">
+            <BrandMark />
             <div className="min-w-0">
-              <div className="flex items-center space-x-1.5">
-                <h1 className="font-extrabold text-base sm:text-lg text-white tracking-tight font-heading leading-tight truncate">
-                  GallopIT
-                </h1>
-                <span className="text-[10px] font-bold font-mono px-1.5 py-0.5 rounded bg-emerald-950/80 text-emerald-400 border border-emerald-700/50">
-                  v1.0
-                </span>
-              </div>
-              
-              {/* Target Quick Tag (Clickable to open settings) */}
+              <p className="font-display text-lg leading-tight">GallopIT</p>
               <button
-                onClick={() => {
-                  setTempClientId(clientId);
-                  setTempMachineId(machineId);
-                  setShowSettingsModal(true);
-                }}
-                className="flex items-center space-x-1 text-[11px] text-slate-400 hover:text-emerald-400 transition-colors cursor-pointer group text-left truncate"
-                title="Configurar Alvo (Client ID / Machine ID)"
+                onClick={openSettings}
+                className="text-xs text-on-band-2 hover:text-on-band truncate max-w-[7.5rem] sm:max-w-none block text-left"
+                title="Alterar cliente e armário"
               >
-                <span className="font-mono text-slate-300 font-semibold truncate group-hover:text-emerald-300">
-                  {clientId}/{machineId}
-                </span>
-                <ChevronRight className="w-3 h-3 text-slate-500 group-hover:text-emerald-400 shrink-0" />
+                {clientId} · {machineId}
               </button>
             </div>
           </div>
 
-          {/* Status Badges & Quick Action Buttons */}
-          <div className="flex items-center space-x-1.5 sm:space-x-2 shrink-0">
-            
-            {/* ESP32 Presence Indicator */}
-            <div
-              className={`px-2.5 py-1 sm:px-3 sm:py-1.5 rounded-xl border text-[11px] sm:text-xs font-bold flex items-center space-x-1.5 transition-all shadow-xs ${
-                presenceOnline
-                  ? 'bg-slate-900/90 text-emerald-400 border-emerald-500/40'
-                  : 'bg-rose-950/80 text-rose-300 border-rose-600/60'
-              }`}
-            >
-              <Radio className={`w-3.5 h-3.5 ${presenceOnline ? 'animate-pulse text-emerald-400' : 'text-rose-400'}`} />
-              <span className="hidden sm:inline font-mono">ESP32:</span>
-              <span className="font-bold">{presenceOnline ? 'ONLINE' : 'OFFLINE'}</span>
+          <div className="flex items-center gap-1 sm:gap-2 shrink-0">
+            <div className="flex items-center gap-2 px-2 sm:px-3 h-8 sm:rounded-full sm:border sm:border-white/10 text-sm" role="status" aria-live="polite">
+              <span className="relative flex w-2 h-2" aria-hidden="true">
+                {connection.ok && <span className="absolute inset-0 rounded-full bg-[#7fc48f] opacity-60 animate-ping" />}
+                <span className={`relative w-2 h-2 rounded-full ${connection.dot}`} />
+              </span>
+              <span className="hidden sm:inline text-on-band">{connection.label}</span>
+              <span className="sm:hidden sr-only">{connection.label}</span>
+              {lastPingLatency !== null && isOnline && (
+                <span className="hidden md:inline font-mono text-xs text-on-band-2">{lastPingLatency} ms</span>
+              )}
             </div>
 
-            {/* Latency Pill (Visible when calculated) */}
-            {lastPingLatency !== null && (
-              <span className="hidden xs:inline-block px-2 py-1 rounded-xl bg-slate-900 border border-slate-700/80 text-[10px] sm:text-[11px] font-mono text-emerald-300 font-semibold">
-                {lastPingLatency}ms
-              </span>
-            )}
-
-            {/* Quick Ping Button */}
-            <button
-              onClick={handleSendPing}
-              disabled={statusConexao !== 'online'}
-              className="p-2 sm:px-3 sm:py-1.5 rounded-xl bg-emerald-500 hover:bg-emerald-400 disabled:opacity-40 text-slate-950 font-bold text-xs flex items-center space-x-1.5 transition-all active:scale-95 shadow-md touch-manipulation cursor-pointer"
-              title="Testar Latência / Ping"
-            >
-              <Zap className="w-4 h-4 stroke-[2.5]" />
-              <span className="hidden sm:inline">Ping</span>
+            <button onClick={handleSendPing} disabled={!isOnline} className={`${bandBtn} inline-flex`} aria-label="Testar ligação (ping)" title="Testar ligação (ping)">
+              <Zap className="w-[18px] h-[18px]" />
             </button>
-
-            {/* Quick Refresh Button */}
-            <button
-              onClick={handleRefreshState}
-              disabled={statusConexao !== 'online'}
-              className="p-2 sm:p-2 rounded-xl bg-slate-800 hover:bg-slate-700 text-slate-300 border border-slate-700 disabled:opacity-40 transition-all active:scale-95 cursor-pointer touch-manipulation"
-              title="Atualizar Estado do ESP32"
-            >
-              <RefreshCw className="w-4 h-4" />
+            <button onClick={handleRefreshState} disabled={!isOnline} className={`${bandBtn} inline-flex`} aria-label="Atualizar estado do armário" title="Atualizar estado do armário">
+              <RefreshCw className="w-[18px] h-[18px]" />
             </button>
-
-            {/* Settings Gear Button */}
-            <button
-              onClick={() => {
-                setTempClientId(clientId);
-                setTempMachineId(machineId);
-                setShowSettingsModal(true);
-              }}
-              className="p-2 sm:p-2 rounded-xl bg-slate-800 hover:bg-slate-700 text-slate-300 border border-slate-700 transition-all active:scale-95 cursor-pointer touch-manipulation"
-              title="Definições e Alvo MQTT"
-            >
-              <Settings className="w-4 h-4 text-emerald-400" />
+            <button onClick={openSettings} className={`${bandBtn} inline-flex`} aria-label="Definições" title="Definições">
+              <Settings className="w-[18px] h-[18px]" />
             </button>
-
-            {/* Logout Button */}
-            <button
-              onClick={handleLogout}
-              className="p-2 sm:p-2 rounded-xl bg-slate-800 hover:bg-slate-700 text-slate-400 hover:text-rose-400 border border-slate-700 transition-all active:scale-95 cursor-pointer touch-manipulation"
-              title="Terminar Sessão"
-            >
-              <LogOut className="w-4 h-4" />
+            <button onClick={handleLogout} className={`${bandBtn} hidden sm:inline-flex`} aria-label="Terminar sessão" title="Terminar sessão">
+              <LogOut className="w-[18px] h-[18px]" />
             </button>
           </div>
         </div>
+
+        {/* Abas (tablet e desktop) */}
+        <nav className="hidden sm:block max-w-5xl mx-auto px-6" aria-label="Secções">
+          <div className="flex gap-8" role="tablist">
+            {tabs.map((tab) => {
+              const active = activeTab === tab.id;
+              return (
+                <button
+                  key={tab.id}
+                  role="tab"
+                  aria-selected={active}
+                  onClick={() => setActiveTab(tab.id)}
+                  className={`h-11 border-b-2 text-sm transition-colors duration-150 ${
+                    active ? 'border-brass text-on-band font-medium' : 'border-transparent text-on-band-2 hover:text-on-band'
+                  }`}
+                >
+                  {tab.label}
+                  {tab.id === 'logs' && logs.length > 0 && (
+                    <span className="ml-1.5 font-mono text-xs text-on-band-2">{logs.length}</span>
+                  )}
+                </button>
+              );
+            })}
+          </div>
+        </nav>
       </header>
 
-      {/* ==============================================================================
-          MAIN CONTAINER WITH TABBED VIEWS (MOBILE APP FEEL)
-         ============================================================================== */}
-      <main className="max-w-5xl mx-auto w-full px-3.5 sm:px-6 pt-3 sm:pt-6 space-y-4 sm:space-y-6 flex-1">
-
-        {/* TOP SEGMENTED TAB SWITCHER (For Tablets and Desktop, or quick tapping) */}
-        <div className="hidden sm:grid grid-cols-4 gap-2 p-1.5 bg-[#162032] border border-slate-800 rounded-2xl shadow-inner">
-          <button
-            onClick={() => setActiveTab('boxes')}
-            className={`py-2 px-3 rounded-xl text-xs font-bold flex items-center justify-center space-x-2 transition-all cursor-pointer ${
-              activeTab === 'boxes'
-                ? 'bg-emerald-500 text-slate-950 shadow-md'
-                : 'text-slate-400 hover:text-slate-200'
-            }`}
-          >
-            <Layers className="w-4 h-4" />
-            <span>Baias & Controlo</span>
-          </button>
-
-          <button
-            onClick={() => setActiveTab('modes')}
-            className={`py-2 px-3 rounded-xl text-xs font-bold flex items-center justify-center space-x-2 transition-all cursor-pointer ${
-              activeTab === 'modes'
-                ? 'bg-emerald-500 text-slate-950 shadow-md'
-                : 'text-slate-400 hover:text-slate-200'
-            }`}
-          >
-            <Clock className="w-4 h-4" />
-            <span>Timer & Agenda</span>
-          </button>
-
-          <button
-            onClick={() => setActiveTab('logs')}
-            className={`py-2 px-3 rounded-xl text-xs font-bold flex items-center justify-center space-x-2 transition-all cursor-pointer ${
-              activeTab === 'logs'
-                ? 'bg-emerald-500 text-slate-950 shadow-md'
-                : 'text-slate-400 hover:text-slate-200'
-            }`}
-          >
-            <Terminal className="w-4 h-4" />
-            <span>Consola ({logs.length})</span>
-          </button>
-
-          <button
-            onClick={() => setActiveTab('simulator')}
-            className={`py-2 px-3 rounded-xl text-xs font-bold flex items-center justify-center space-x-2 transition-all cursor-pointer ${
-              activeTab === 'simulator'
-                ? 'bg-emerald-500 text-slate-950 shadow-md'
-                : 'text-slate-400 hover:text-slate-200'
-            }`}
-          >
-            <Cpu className="w-4 h-4" />
-            <span>Simulador ESP32</span>
-          </button>
-        </div>
-
-        {/* TAB 1: BAIAS & CONTROLO GERAL */}
-        {activeTab === 'boxes' && (
-          <div className="space-y-4 animate-in fade-in duration-200">
-            
-            {/* MASTER ACTIONS (Grandes Botões Táteis) */}
-            <section className="bg-[#162032] border border-slate-800 rounded-3xl p-3.5 sm:p-5 shadow-xl space-y-3">
-              <div className="flex items-center justify-between">
-                <h2 className="text-xs font-extrabold text-slate-300 uppercase tracking-wider flex items-center space-x-2 font-heading">
-                  <Sparkles className="w-4 h-4 text-emerald-400" />
-                  <span>Ações Rápidas (Master)</span>
-                </h2>
-                <span className="text-[11px] text-slate-400 font-mono">4 Baias</span>
-              </div>
-
-              <div className="grid grid-cols-2 gap-2.5 sm:gap-3.5">
-                {/* Abrir Todas */}
-                <button
-                  onClick={handleAbrirTodas}
-                  disabled={statusConexao !== 'online'}
-                  className="w-full min-h-[52px] sm:min-h-[56px] py-2.5 px-3 rounded-2xl bg-gradient-to-r from-emerald-600 to-teal-600 hover:from-emerald-500 hover:to-teal-500 disabled:opacity-40 text-slate-950 font-bold text-xs sm:text-sm flex flex-col sm:flex-row items-center justify-center sm:space-x-2 space-y-1 sm:space-y-0 transition-all shadow-lg active:scale-95 cursor-pointer touch-manipulation text-center"
-                >
-                  <Unlock className="w-4 h-4 sm:w-5 sm:h-5 stroke-[2.5]" />
-                  <span>Abrir Todas (4s)</span>
-                </button>
-
-                {/* Armar Todas */}
-                <button
-                  onClick={handleArmarTodas}
-                  disabled={statusConexao !== 'online'}
-                  className="w-full min-h-[52px] sm:min-h-[56px] py-2.5 px-3 rounded-2xl bg-slate-900 hover:bg-slate-800 border border-slate-700 disabled:opacity-40 text-emerald-400 font-bold text-xs sm:text-sm flex flex-col sm:flex-row items-center justify-center sm:space-x-2 space-y-1 sm:space-y-0 transition-all shadow-md active:scale-95 cursor-pointer touch-manipulation text-center"
-                >
-                  <Lock className="w-4 h-4 sm:w-5 sm:h-5 stroke-[2.5]" />
-                  <span>Armar Todas</span>
-                </button>
-              </div>
-            </section>
-
-            {/* 4 PRATELEIRAS DO ARMÁRIO FÍSICO */}
-            <section className="space-y-2.5 sm:space-y-3">
-              <div className="flex items-center justify-between px-1">
-                <h2 className="text-xs font-extrabold text-slate-300 uppercase tracking-wider flex items-center space-x-2 font-heading">
-                  <Layers className="w-4 h-4 text-emerald-400" />
-                  <span>Armário Físico • 4 Baias</span>
-                </h2>
-                <span className="text-[11px] text-slate-400 font-mono">Pulso: 4s</span>
-              </div>
-
-              <div className="space-y-2.5 sm:space-y-3.5">
-                {boxes.map((box) => {
-                  const isAberta = box.status === 'ABERTA';
-                  const isPulsando = box.pulseCountdown > 0 || box.rele_ativo;
-
-                  return (
-                    <div
-                      key={box.id}
-                      className={`relative rounded-3xl p-3.5 sm:p-5 border transition-all duration-200 shadow-md ${
-                        isPulsando
-                          ? 'bg-[#1a2336] border-amber-500 shadow-amber-950/30 ring-2 ring-amber-500/20'
-                          : isAberta
-                          ? 'bg-[#181f2f] border-rose-500/50'
-                          : 'bg-[#162032] border-slate-800 hover:border-slate-700'
-                      }`}
-                    >
-                      {/* CARD ROW: Info + Status + Big Button */}
-                      <div className="flex flex-col sm:flex-row sm:items-center justify-between gap-3">
-                        
-                        {/* Box Identifier & Name */}
-                        <div className="flex items-center justify-between sm:justify-start space-x-3">
-                          <div className="flex items-center space-x-3 min-w-0">
-                            <span className="w-9 h-9 sm:w-10 sm:h-10 rounded-2xl bg-slate-900 border border-slate-700/80 flex items-center justify-center font-mono font-extrabold text-xs sm:text-sm text-emerald-400 shrink-0 shadow-inner">
-                              0{box.id}
-                            </span>
-                            <div className="min-w-0">
-                              <h3 className="font-bold text-sm sm:text-base text-white font-heading truncate">
-                                Prateleira {box.id}
-                              </h3>
-                              <p className="text-xs text-slate-400 truncate">
-                                {box.nome}
-                              </p>
-                            </div>
-                          </div>
-
-                          {/* Mobile-only status badge on top right */}
-                          <div
-                            className={`sm:hidden px-2.5 py-1 rounded-xl text-[11px] font-extrabold uppercase tracking-wider flex items-center space-x-1.5 border shrink-0 ${
-                              isAberta
-                                ? 'bg-rose-950/90 text-rose-300 border-rose-600/60'
-                                : 'bg-emerald-950/90 text-emerald-300 border-emerald-600/60'
-                            }`}
-                          >
-                            <span className={`w-2 h-2 rounded-full ${isAberta ? 'bg-rose-400 animate-ping' : 'bg-emerald-400'}`}></span>
-                            <span>{isAberta ? 'ABERTA' : 'ARMADA'}</span>
-                          </div>
-                        </div>
-
-                        {/* Action Bar (Time + Status Desktop + Action Button) */}
-                        <div className="flex items-center justify-between sm:justify-end gap-2.5 sm:gap-3 w-full sm:w-auto pt-1 sm:pt-0 border-t sm:border-t-0 border-slate-800/80">
-                          
-                          {/* Schedule badge */}
-                          <div className="px-2.5 py-1.5 rounded-xl bg-slate-900/90 border border-slate-800 text-slate-300 text-xs font-mono font-semibold flex items-center space-x-1.5 shrink-0">
-                            <Clock className="w-3.5 h-3.5 text-emerald-400" />
-                            <span>{box.agendaHora}</span>
-                          </div>
-
-                          {/* Status Badge Desktop */}
-                          <div
-                            className={`hidden sm:flex px-3 py-1.5 rounded-xl text-xs font-extrabold uppercase tracking-wider items-center space-x-1.5 border shrink-0 ${
-                              isAberta
-                                ? 'bg-rose-950/90 text-rose-300 border-rose-600/60'
-                                : 'bg-emerald-950/90 text-emerald-300 border-emerald-600/60'
-                            }`}
-                          >
-                            <span className={`w-2 h-2 rounded-full ${isAberta ? 'bg-rose-400 animate-ping' : 'bg-emerald-400'}`}></span>
-                            <span>{isAberta ? 'ABERTA' : 'ARMADA'}</span>
-                          </div>
-
-                          {/* Large Tap Action Button */}
-                          {isAberta ? (
-                            <button
-                              onClick={() => handleArmarBox(box.id)}
-                              disabled={statusConexao !== 'online' || isPulsando}
-                              className="flex-1 sm:flex-none min-h-[46px] sm:min-h-[42px] px-5 py-2 rounded-2xl bg-emerald-500 hover:bg-emerald-400 text-slate-950 disabled:opacity-40 font-extrabold text-xs sm:text-sm flex items-center justify-center space-x-1.5 transition-all active:scale-95 shadow-md cursor-pointer touch-manipulation"
-                            >
-                              <Lock className="w-4 h-4 stroke-[2.5]" />
-                              <span>Armar Box</span>
-                            </button>
-                          ) : (
-                            <button
-                              onClick={() => handleAbrirBox(box.id)}
-                              disabled={statusConexao !== 'online' || isPulsando}
-                              className="flex-1 sm:flex-none min-h-[46px] sm:min-h-[42px] px-5 py-2 rounded-2xl bg-emerald-500 hover:bg-emerald-400 text-slate-950 disabled:opacity-40 font-extrabold text-xs sm:text-sm flex items-center justify-center space-x-1.5 transition-all active:scale-95 shadow-md cursor-pointer touch-manipulation"
-                            >
-                              <Unlock className="w-4 h-4 stroke-[2.5]" />
-                              <span>Abrir (4s)</span>
-                            </button>
-                          )}
-                        </div>
-                      </div>
-
-                      {/* Visual Pulsing Alert Countdown (Active during 4s solenoid fire) */}
-                      {isPulsando && (
-                        <div className="mt-3 p-2.5 rounded-2xl bg-amber-950/90 border border-amber-500 text-amber-200 flex items-center justify-between text-xs animate-pulse">
-                          <div className="flex items-center space-x-2 font-bold">
-                            <Activity className="w-4 h-4 text-amber-400 animate-spin shrink-0" />
-                            <span className="truncate">Solenoide Ativo • A desengatar trinco</span>
-                          </div>
-                          <span className="font-mono font-extrabold text-xs bg-amber-900 px-2.5 py-0.5 rounded-lg border border-amber-500 shrink-0">
-                            00:0{box.pulseCountdown}s
-                          </span>
-                        </div>
-                      )}
-                    </div>
-                  );
-                })}
-              </div>
-            </section>
+      <main className="max-w-5xl mx-auto w-full px-4 sm:px-6 pt-8 sm:pt-12 space-y-8 flex-1">
+        {!isOnline && (
+          <div className="flex items-start gap-3 p-4 rounded-2xl border border-line bg-surface/70 text-sm text-ink-2" role="status">
+            <AlertCircle className="w-5 h-5 shrink-0 text-accent" aria-hidden="true" />
+            <p>
+              {statusConexao === 'connecting'
+                ? 'A ligar ao servidor. Os comandos ficam disponíveis assim que a ligação estiver ativa.'
+                : 'Sem ligação ao servidor. Os comandos estão desativados até a ligação voltar.'}
+            </p>
           </div>
         )}
 
-        {/* TAB 2: TIMER SEQUENCIAL & AGENDAMENTOS */}
-        {activeTab === 'modes' && (
-          <div className="space-y-4 animate-in fade-in duration-200">
-            
-            {/* Mode Selector Card */}
-            <section className="bg-[#162032] border border-slate-800 rounded-3xl p-4 sm:p-5 shadow-xl space-y-4">
-              <div className="flex items-center justify-between pb-3 border-b border-slate-800">
-                <div>
-                  <h2 className="text-sm font-extrabold text-white uppercase tracking-wider flex items-center space-x-2 font-heading">
-                    <Sliders className="w-4 h-4 text-emerald-400" />
-                    <span>Modo de Operação</span>
-                  </h2>
-                  <p className="text-xs text-slate-400">
-                    Comutação ativa de lógica no microcontrolador
-                  </p>
-                </div>
-              </div>
-
-              {/* Mode Toggle Switch */}
-              <div className="grid grid-cols-2 gap-2 p-1.5 bg-slate-900 rounded-2xl border border-slate-800">
-                <button
-                  onClick={() => handleToggleModo('DELAY')}
-                  className={`py-3 px-3 rounded-xl text-xs sm:text-sm font-bold transition-all cursor-pointer flex items-center justify-center space-x-2 touch-manipulation ${
-                    modoOperacao === 'DELAY'
-                      ? 'bg-emerald-500 text-slate-950 shadow-md'
-                      : 'text-slate-400 hover:text-slate-200'
-                  }`}
-                >
-                  <Clock className="w-4 h-4" />
-                  <span>Modo DELAY</span>
-                </button>
-
-                <button
-                  onClick={() => handleToggleModo('AGENDA')}
-                  className={`py-3 px-3 rounded-xl text-xs sm:text-sm font-bold transition-all cursor-pointer flex items-center justify-center space-x-2 touch-manipulation ${
-                    modoOperacao === 'AGENDA'
-                      ? 'bg-emerald-500 text-slate-950 shadow-md'
-                      : 'text-slate-400 hover:text-slate-200'
-                  }`}
-                >
-                  <Calendar className="w-4 h-4" />
-                  <span>Modo AGENDA</span>
-                </button>
-              </div>
+        {/* ============================== BOXES ============================== */}
+        {activeTab === 'boxes' && (
+          <div className="space-y-8">
+            {/* Saudação */}
+            <section className="rise">
+              <p className="eyebrow text-brass first-letter:uppercase">{today}</p>
+              <h1 className="font-display text-4xl sm:text-5xl font-medium mt-2 leading-tight">
+                {greeting()}, <span className="italic">{loginUser || 'Jota'}</span>.
+              </h1>
+              <p className="text-base text-ink-2 mt-3">
+                {abertas === 0
+                  ? 'Todas as boxes estão fechadas e armadas.'
+                  : `${abertas} ${abertas === 1 ? 'box aberta' : 'boxes abertas'}, ${4 - abertas} ${4 - abertas === 1 ? 'armada' : 'armadas'}.`}
+                {nextOpening && (
+                  <>
+                    {' '}
+                    Próxima abertura {nextOpening.tomorrow ? 'amanhã ' : ''}às{' '}
+                    <span className="font-mono text-ink">{nextOpening.box.agendaHora}</span>, {nextOpening.box.nome}.
+                  </>
+                )}
+              </p>
             </section>
 
-            {/* DELAY MODE CONTROLS */}
-            {modoOperacao === 'DELAY' && (
-              <section className="bg-[#162032] border border-slate-800 rounded-3xl p-4 sm:p-5 shadow-xl space-y-4">
-                <div className="flex items-center justify-between">
-                  <div className="flex items-center space-x-2">
-                    <Clock className="w-4 h-4 text-emerald-400" />
-                    <h3 className="font-bold text-sm text-slate-200">
-                      Sequenciador com Intervalo
-                    </h3>
-                  </div>
-                  <span className="text-[11px] font-mono text-emerald-400 bg-emerald-950/80 px-2 py-0.5 rounded-full border border-emerald-800/50">
-                    Atual: {intervaloMinutos} min
-                  </span>
-                </div>
+            <div className="flex items-center gap-4">
+              <div className="brass-rule flex-1" />
+              <div className="flex gap-2 shrink-0">
+                <button onClick={handleArmarTodas} disabled={!isOnline} className={`${btnSecondary} h-11 px-4`}>
+                  <Lock className="w-4 h-4" aria-hidden="true" />
+                  Armar todas
+                </button>
+                <button
+                  onClick={() => {
+                    if (confirmOpenAll) {
+                      setConfirmOpenAll(false);
+                      handleAbrirTodas();
+                    } else {
+                      setConfirmOpenAll(true);
+                    }
+                  }}
+                  disabled={!isOnline}
+                  className={
+                    confirmOpenAll
+                      ? `${btnBase} h-11 px-4 bg-accent text-white border border-accent`
+                      : `${btnSecondary} h-11 px-4`
+                  }
+                  aria-live="polite"
+                >
+                  <Unlock className="w-4 h-4" aria-hidden="true" />
+                  {confirmOpenAll ? 'Confirmar' : 'Abrir todas'}
+                </button>
+              </div>
+            </div>
 
-                <p className="text-xs text-slate-400">
-                  Abre a Box 1 de imediato, aguarda o tempo definido e abre sequencialmente as baias seguintes.
-                </p>
+            <ul className="grid grid-cols-1 sm:grid-cols-2 gap-4 sm:gap-5">
+              {boxes.map((box, i) => {
+                const isAberta = box.status === 'ABERTA';
+                const isPulsando = box.pulseCountdown > 0 || box.rele_ativo;
 
-                {/* Quick Chips for Minutes */}
-                <div className="space-y-1.5">
-                  <label className="text-[11px] font-semibold text-slate-400 uppercase tracking-wider block">
-                    Atalhos Rápidos de Tempo
-                  </label>
-                  <div className="grid grid-cols-5 gap-2">
-                    {[5, 10, 15, 30, 60].map((min) => (
-                      <button
-                        key={min}
-                        onClick={() => handleSaveDelayInterval(min)}
-                        className={`py-2 rounded-xl text-xs font-mono font-bold transition-all cursor-pointer border ${
-                          intervaloMinutos === min
-                            ? 'bg-emerald-500 text-slate-950 border-emerald-400 shadow-sm'
-                            : 'bg-slate-900 text-slate-300 border-slate-700/80 hover:bg-slate-800'
+                return (
+                  <li
+                    key={box.id}
+                    className={`${card} rise relative overflow-hidden p-5 sm:p-6 flex flex-col gap-5 ${isAberta ? 'border-accent/50' : ''}`}
+                    style={{ animationDelay: `${80 + i * 60}ms` }}
+                  >
+                    <span
+                      className="absolute top-0 inset-x-6 h-[2px] rounded-b"
+                      style={{ background: isAberta ? 'var(--accent)' : 'var(--brass)', opacity: isAberta ? 0.9 : 0.5 }}
+                      aria-hidden="true"
+                    />
+                    <div className="flex items-start gap-4">
+                      <div
+                        className={`w-16 h-16 rounded-2xl flex items-center justify-center shrink-0 ${
+                          isAberta ? 'bg-accent-soft text-accent-ink' : 'bg-primary-soft text-primary-ink'
                         }`}
                       >
-                        {min}m
+                        <StallDoor open={isAberta} className="w-12 h-12" />
+                      </div>
+                      <div className="min-w-0 flex-1">
+                        <p className="eyebrow text-ink-3">Box {ROMAN[box.id - 1] || box.id}</p>
+                        <h3 className="font-display text-2xl font-medium leading-tight truncate mt-0.5">{box.nome}</h3>
+                        <p
+                          className={`mt-1.5 inline-flex items-center gap-1.5 text-sm font-medium ${
+                            isAberta ? 'text-accent-ink' : 'text-primary-ink'
+                          }`}
+                        >
+                          {isAberta ? <Unlock className="w-3.5 h-3.5" aria-hidden="true" /> : <Lock className="w-3.5 h-3.5" aria-hidden="true" />}
+                          {isAberta ? 'Aberta' : 'Fechada e armada'}
+                        </p>
+                      </div>
+                    </div>
+
+                    {isPulsando ? (
+                      <div className="space-y-2" role="status" aria-live="polite">
+                        <div className="flex items-center justify-between text-sm">
+                          <span className="text-accent-ink font-medium">A abrir o trinco…</span>
+                          <span className="tabular-nums text-ink-2">{box.pulseCountdown} s</span>
+                        </div>
+                        <div className="h-1 rounded-full bg-subtle overflow-hidden">
+                          <div key={`pulse-${box.id}`} className="h-full bg-accent pulse-bar" />
+                        </div>
+                      </div>
+                    ) : (
+                      <p className="flex items-center gap-2 text-sm text-ink-2 border-t border-line pt-4">
+                        <Clock className="w-4 h-4 text-brass" aria-hidden="true" />
+                        Abre todos os dias às <span className="font-mono text-ink">{box.agendaHora}</span>
+                      </p>
+                    )}
+
+                    {isAberta ? (
+                      <button
+                        onClick={() => handleArmarBox(box.id)}
+                        disabled={!isOnline || isPulsando}
+                        className={`${btnSecondary} h-12 w-full`}
+                        aria-label={`Armar box ${box.id}, ${box.nome}`}
+                      >
+                        <Lock className="w-4 h-4" aria-hidden="true" />
+                        Armar
                       </button>
-                    ))}
+                    ) : (
+                      <button
+                        onClick={() => handleAbrirBox(box.id)}
+                        disabled={!isOnline || isPulsando}
+                        className={`${btnPrimary} h-12 w-full`}
+                        aria-label={`Abrir box ${box.id}, ${box.nome}`}
+                      >
+                        <Unlock className="w-4 h-4" aria-hidden="true" />
+                        Abrir box
+                      </button>
+                    )}
+                  </li>
+                );
+              })}
+            </ul>
+
+            <p className="text-xs text-ink-3 text-center">Cada abertura ativa a fechadura durante 4 segundos.</p>
+          </div>
+        )}
+
+        {/* ============================ PROGRAMAÇÃO ============================ */}
+        {activeTab === 'modes' && (
+          <div className="space-y-8">
+            <SectionTitle
+              eyebrow="Rotina diária"
+              title="Programação"
+              desc="Escolha como o armário abre as boxes sem intervenção."
+            />
+
+            <div className="grid grid-cols-2 p-1 rounded-2xl bg-subtle border border-line" role="radiogroup" aria-label="Modo de operação">
+              {(
+                [
+                  { id: 'DELAY', label: 'Sequência', icon: <Clock className="w-4 h-4" aria-hidden="true" /> },
+                  { id: 'AGENDA', label: 'Agenda diária', icon: <Calendar className="w-4 h-4" aria-hidden="true" /> }
+                ] as const
+              ).map((m) => {
+                const active = modoOperacao === m.id;
+                return (
+                  <button
+                    key={m.id}
+                    role="radio"
+                    aria-checked={active}
+                    onClick={() => handleToggleModo(m.id)}
+                    className={`h-12 rounded-xl text-sm font-medium inline-flex items-center justify-center gap-2 transition-all duration-200 ${
+                      active ? 'bg-surface text-ink shadow-[0_2px_8px_-2px_rgba(23,38,29,.15)] ring-1 ring-brass/40' : 'text-ink-2 hover:text-ink'
+                    }`}
+                  >
+                    {m.icon}
+                    {m.label}
+                  </button>
+                );
+              })}
+            </div>
+
+            {modoOperacao === 'DELAY' && (
+              <section className={`${card} rise p-6 sm:p-8 space-y-7`}>
+                <div className="flex items-start justify-between gap-4">
+                  <div>
+                    <h3 className="font-display text-2xl font-medium">Sequência temporizada</h3>
+                    <p className="text-sm text-ink-2 mt-1.5">
+                      Abre a box I de imediato e as seguintes, uma a uma, com o intervalo escolhido.
+                    </p>
                   </div>
+                  {sequenceRunning && (
+                    <span className="inline-flex items-center gap-1.5 h-7 px-3 rounded-full bg-primary-soft text-primary-ink text-xs font-medium shrink-0">
+                      <span className="w-1.5 h-1.5 rounded-full bg-primary-ink" aria-hidden="true" />
+                      Em curso
+                    </span>
+                  )}
                 </div>
 
-                {/* Custom Minutes Input */}
-                <div className="flex items-center space-x-2 pt-1">
-                  <input
-                    type="number"
-                    min="1"
-                    max="1440"
-                    value={intervaloMinutos}
-                    onChange={(e) => setIntervaloMinutos(Math.max(1, parseInt(e.target.value, 10) || 1))}
-                    className="w-28 px-3.5 py-2.5 rounded-xl bg-slate-900 border border-slate-700 text-emerald-400 font-mono font-bold text-sm focus:outline-none focus:border-emerald-500"
-                  />
-                  <button
-                    onClick={() => handleSaveDelayInterval()}
-                    disabled={statusConexao !== 'online'}
-                    className="flex-1 py-2.5 px-4 rounded-xl bg-slate-800 hover:bg-slate-700 border border-slate-700 text-emerald-400 font-bold text-xs flex items-center justify-center space-x-1.5 transition-all cursor-pointer"
-                  >
-                    <span>Guardar Intervalo</span>
-                  </button>
-                </div>
+                <fieldset className="space-y-3">
+                  <legend className="eyebrow text-ink-3 mb-3">Intervalo entre boxes</legend>
+                  <div className="flex flex-wrap gap-2">
+                    {[5, 10, 15, 30, 60].map((min) => {
+                      const active = intervaloMinutos === min;
+                      return (
+                        <button
+                          key={min}
+                          onClick={() => handleSaveDelayInterval(min)}
+                          aria-pressed={active}
+                          className={`h-11 min-w-[4.75rem] px-3 rounded-xl text-sm font-medium border transition-all duration-200 ${
+                            active
+                              ? 'bg-primary text-on-primary border-primary'
+                              : 'bg-surface text-ink border-line-strong hover:border-brass'
+                          }`}
+                        >
+                          {min} min
+                        </button>
+                      );
+                    })}
+                  </div>
+                  <div className="flex items-end gap-2 pt-2">
+                    <div className="w-32">
+                      <label htmlFor="intervalo" className="block text-xs text-ink-3 mb-1">
+                        Outro valor (min)
+                      </label>
+                      <input
+                        id="intervalo"
+                        type="number"
+                        inputMode="numeric"
+                        min="1"
+                        max="1440"
+                        value={intervaloMinutos}
+                        onChange={(e) => setIntervaloMinutos(Math.max(1, parseInt(e.target.value, 10) || 1))}
+                        className={`${input} h-11 font-mono`}
+                      />
+                    </div>
+                    <button onClick={() => handleSaveDelayInterval()} disabled={!isOnline} className={`${btnSecondary} h-11 px-4`}>
+                      Guardar
+                    </button>
+                  </div>
+                </fieldset>
 
-                {/* Sequencer Start & Stop Controls */}
-                <div className="pt-2 border-t border-slate-800 grid grid-cols-2 gap-2.5">
-                  <button
-                    onClick={handleStartSequence}
-                    disabled={statusConexao !== 'online'}
-                    className="py-3 px-3 rounded-2xl bg-gradient-to-r from-emerald-600 to-teal-600 hover:from-emerald-500 hover:to-teal-500 text-slate-950 font-bold text-xs sm:text-sm flex items-center justify-center space-x-2 transition-all shadow-md active:scale-95 cursor-pointer touch-manipulation"
-                  >
-                    <Play className="w-4 h-4 fill-current" />
-                    <span>Iniciar Sequência</span>
-                  </button>
+                <div className="brass-rule" />
 
-                  <button
-                    onClick={handleStopSequence}
-                    disabled={statusConexao !== 'online'}
-                    className="py-3 px-3 rounded-2xl bg-slate-900 hover:bg-slate-800 border border-rose-500/40 text-rose-300 font-bold text-xs sm:text-sm flex items-center justify-center space-x-2 transition-all shadow-md active:scale-95 cursor-pointer touch-manipulation"
-                  >
-                    <Square className="w-4 h-4 fill-current" />
-                    <span>Parar Sequência</span>
+                <div className="grid grid-cols-2 gap-3">
+                  <button onClick={handleStartSequence} disabled={!isOnline} className={`${btnPrimary} h-12`}>
+                    <Play className="w-4 h-4" aria-hidden="true" />
+                    Iniciar<span className="hidden sm:inline"> sequência</span>
+                  </button>
+                  <button onClick={handleStopSequence} disabled={!isOnline} className={`${btnSecondary} h-12 text-danger`}>
+                    <Square className="w-4 h-4" aria-hidden="true" />
+                    Parar
                   </button>
                 </div>
               </section>
             )}
 
-            {/* AGENDA MODE CONTROLS */}
             {modoOperacao === 'AGENDA' && (
-              <section className="bg-[#162032] border border-slate-800 rounded-3xl p-4 sm:p-5 shadow-xl space-y-4">
-                <div className="flex items-center justify-between pb-2 border-b border-slate-800">
-                  <div className="flex items-center space-x-2">
-                    <Calendar className="w-4 h-4 text-emerald-400" />
-                    <h3 className="font-bold text-sm text-slate-200">
-                      Horários Diários Fixos (NTP)
-                    </h3>
-                  </div>
-                  <span className="text-[11px] text-slate-400 font-mono">cmd/schedule</span>
+              <section className={`${card} rise p-6 sm:p-8 space-y-4`}>
+                <div>
+                  <h3 className="font-display text-2xl font-medium">Agenda diária</h3>
+                  <p className="text-sm text-ink-2 mt-1.5">
+                    Cada box abre todos os dias à hora definida (hora sincronizada por NTP).
+                  </p>
                 </div>
 
-                <div className="grid grid-cols-1 sm:grid-cols-2 gap-3">
+                <ul className="divide-y divide-line">
                   {boxes.map((box) => (
-                    <div
-                      key={box.id}
-                      className="p-3.5 rounded-2xl bg-slate-900 border border-slate-800 space-y-3 flex flex-col justify-between"
-                    >
-                      <div className="flex items-center justify-between">
-                        <span className="font-bold text-xs text-white font-mono">
-                          Box 0{box.id} • {box.nome}
-                        </span>
-                        <span
-                          className={`text-[10px] font-mono font-bold px-2 py-0.5 rounded ${
-                            box.status === 'ABERTA' ? 'text-rose-400 bg-rose-950' : 'text-emerald-400 bg-emerald-950'
-                          }`}
-                        >
-                          {box.status}
-                        </span>
+                    <li key={box.id} className="py-4 last:pb-0 flex flex-col sm:flex-row sm:items-center gap-3">
+                      <div className="flex items-center gap-3 flex-1 min-w-0">
+                        <span className="font-display italic text-xl text-brass w-8 shrink-0">{ROMAN[box.id - 1] || box.id}</span>
+                        <label htmlFor={`hora-${box.id}`} className="font-medium truncate">
+                          {box.nome}
+                        </label>
                       </div>
-
-                      <div className="flex items-center space-x-2">
+                      <div className="flex items-center gap-2">
                         <input
+                          id={`hora-${box.id}`}
                           type="time"
                           value={box.agendaHora}
                           onChange={(e) => {
                             const val = e.target.value;
-                            setBoxes((prev) =>
-                              prev.map((b) => (b.id === box.id ? { ...b, agendaHora: val } : b))
-                            );
+                            setBoxes((prev) => prev.map((b) => (b.id === box.id ? { ...b, agendaHora: val } : b)));
                           }}
-                          className="flex-1 px-3 py-2 rounded-xl bg-slate-800 border border-slate-700 text-emerald-300 font-mono font-bold text-sm focus:outline-none focus:border-emerald-500"
+                          className={`${input} h-11 sm:w-36 font-mono`}
                         />
                         <button
                           onClick={() => handleUpdateSchedule(box.id, box.agendaHora)}
-                          disabled={statusConexao !== 'online'}
-                          className="px-4 py-2 rounded-xl bg-emerald-500 hover:bg-emerald-400 text-slate-950 font-bold text-xs transition-all cursor-pointer active:scale-95 disabled:opacity-40"
+                          disabled={!isOnline}
+                          className={`${btnSecondary} h-11 px-4 shrink-0`}
                         >
-                          Gravar
+                          Guardar
                         </button>
                       </div>
-                    </div>
+                    </li>
                   ))}
-                </div>
+                </ul>
               </section>
             )}
           </div>
         )}
 
-        {/* TAB 3: CONSOLA & EVENTOS MQTT */}
+        {/* ============================== CONSOLA ============================== */}
         {activeTab === 'logs' && (
-          <div className="space-y-3 animate-in fade-in duration-200">
-            <section className="bg-[#162032] border border-slate-800 rounded-3xl p-4 sm:p-5 shadow-xl space-y-3">
-              <div className="flex items-center justify-between pb-2 border-b border-slate-800">
-                <div className="flex items-center space-x-2">
-                  <Terminal className="w-4 h-4 text-emerald-400" />
-                  <h2 className="text-xs font-extrabold text-slate-200 uppercase tracking-wider font-heading">
-                    Consola de Mensagens MQTT
-                  </h2>
-                </div>
-
-                <div className="flex items-center space-x-2">
-                  <button
-                    onClick={handleCopyLogs}
-                    className="px-2.5 py-1 rounded-xl bg-slate-900 hover:bg-slate-800 border border-slate-700 text-slate-300 text-[11px] font-bold flex items-center space-x-1 transition-all cursor-pointer"
-                  >
-                    <Copy className="w-3 h-3 text-emerald-400" />
-                    <span>{copiedLogToast ? 'Copiado!' : 'Copiar'}</span>
+          <div className="space-y-6">
+            <SectionTitle
+              eyebrow="Diagnóstico"
+              title="Consola"
+              desc="Mensagens MQTT trocadas com o armário."
+              right={
+                <div className="flex gap-1">
+                  <button onClick={handleCopyLogs} className={`${btnGhost} h-11 px-3`}>
+                    {copiedLogToast ? <CheckCircle2 className="w-4 h-4" aria-hidden="true" /> : <Copy className="w-4 h-4" aria-hidden="true" />}
+                    <span aria-live="polite">{copiedLogToast ? 'Copiado' : 'Copiar'}</span>
                   </button>
-
-                  <button
-                    onClick={handleClearLogs}
-                    className="px-2.5 py-1 rounded-xl bg-slate-900 hover:bg-slate-800 border border-slate-700 text-slate-300 text-[11px] font-bold flex items-center space-x-1 transition-all cursor-pointer"
-                  >
-                    <Trash2 className="w-3 h-3 text-rose-400" />
-                    <span>Limpar</span>
+                  <button onClick={handleClearLogs} className={`${btnGhost} h-11 px-3`}>
+                    <Trash2 className="w-4 h-4" aria-hidden="true" />
+                    Limpar
                   </button>
                 </div>
-              </div>
+              }
+            />
 
-              {/* Filter Chips */}
-              <div className="flex items-center space-x-2 pb-1 overflow-x-auto text-[11px]">
-                <button
-                  onClick={() => setLogFilter('all')}
-                  className={`px-2.5 py-1 rounded-lg border font-mono ${
-                    logFilter === 'all'
-                      ? 'bg-slate-800 text-emerald-400 border-emerald-500/50'
-                      : 'bg-slate-900 text-slate-400 border-slate-800'
-                  }`}
-                >
-                  Todos ({logs.length})
-                </button>
-                <button
-                  onClick={() => setLogFilter('sent')}
-                  className={`px-2.5 py-1 rounded-lg border font-mono ${
-                    logFilter === 'sent'
-                      ? 'bg-slate-800 text-emerald-400 border-emerald-500/50'
-                      : 'bg-slate-900 text-slate-400 border-slate-800'
-                  }`}
-                >
-                  Enviados
-                </button>
-                <button
-                  onClick={() => setLogFilter('received')}
-                  className={`px-2.5 py-1 rounded-lg border font-mono ${
-                    logFilter === 'received'
-                      ? 'bg-slate-800 text-teal-400 border-teal-500/50'
-                      : 'bg-slate-900 text-slate-400 border-slate-800'
-                  }`}
-                >
-                  Recebidos
-                </button>
-                <button
-                  onClick={() => setLogFilter('err')}
-                  className={`px-2.5 py-1 rounded-lg border font-mono ${
-                    logFilter === 'err'
-                      ? 'bg-slate-800 text-rose-400 border-rose-500/50'
-                      : 'bg-slate-900 text-slate-400 border-slate-800'
-                  }`}
-                >
-                  Erros
-                </button>
-              </div>
+            <div className="flex gap-1 overflow-x-auto" role="radiogroup" aria-label="Filtrar mensagens">
+              {(
+                [
+                  { id: 'all', label: `Todas (${logs.length})` },
+                  { id: 'sent', label: 'Enviadas' },
+                  { id: 'received', label: 'Recebidas' },
+                  { id: 'err', label: 'Erros' }
+                ] as const
+              ).map((f) => {
+                const active = logFilter === f.id;
+                return (
+                  <button
+                    key={f.id}
+                    role="radio"
+                    aria-checked={active}
+                    onClick={() => setLogFilter(f.id)}
+                    className={`h-9 px-4 rounded-full text-sm whitespace-nowrap transition-colors duration-150 ${
+                      active ? 'bg-primary text-on-primary font-medium' : 'text-ink-2 hover:bg-subtle'
+                    }`}
+                  >
+                    {f.label}
+                  </button>
+                );
+              })}
+            </div>
 
-              {/* Log Feed */}
-              <div className="h-[60vh] sm:h-96 overflow-y-auto bg-slate-950/95 border border-slate-800 rounded-2xl p-3 font-mono text-[11px] space-y-1.5 scrollbar-thin">
-                {filteredLogs.length === 0 ? (
-                  <div className="h-full flex flex-col items-center justify-center text-slate-500 italic py-10 space-y-1">
-                    <span>Sem eventos correspondentes no registo.</span>
-                    <span className="text-[10px]">Clica em "Ping" ou envia um comando para gerar tráfego.</span>
-                  </div>
-                ) : (
-                  filteredLogs.map((log) => (
-                    <div
-                      key={log.id}
-                      className={`p-2 rounded-xl border flex items-start space-x-2 leading-relaxed ${
-                        log.type === 'sent'
-                          ? 'bg-slate-900/90 border-slate-800 text-emerald-300'
-                          : log.type === 'received'
-                          ? 'bg-slate-900/90 border-slate-800 text-teal-300'
-                          : log.type === 'err'
-                          ? 'bg-rose-950/60 border-rose-900/80 text-rose-300'
-                          : 'bg-slate-900/60 border-slate-800 text-slate-300'
-                      }`}
-                    >
-                      <span className="text-slate-500 shrink-0 text-[10px]">{log.timestamp}</span>
-                      <span className="break-all flex-1">{log.text}</span>
-                    </div>
-                  ))
-                )}
-              </div>
-            </section>
+            <div className="rounded-2xl overflow-hidden border border-line bg-band text-on-band h-[60vh] sm:h-[30rem] overflow-y-auto">
+              {filteredLogs.length === 0 ? (
+                <div className="h-full flex flex-col items-center justify-center text-center px-6 gap-1">
+                  <Terminal className="w-6 h-6 text-brass mb-2" aria-hidden="true" />
+                  <p className="text-sm text-on-band">Ainda não há mensagens.</p>
+                  <p className="text-xs text-on-band-2">Faça um ping ou envie um comando para ver tráfego aqui.</p>
+                </div>
+              ) : (
+                <ol className="divide-y divide-white/5 font-mono text-xs">
+                  {filteredLogs.map((log) => {
+                    const meta =
+                      log.type === 'sent'
+                        ? { tag: 'ENV', cls: 'text-brass' }
+                        : log.type === 'received'
+                        ? { tag: 'REC', cls: 'text-[#9fd0aa]' }
+                        : log.type === 'err'
+                        ? { tag: 'ERR', cls: 'text-[#f0a094]' }
+                        : { tag: 'SIS', cls: 'text-on-band-2' };
+                    return (
+                      <li key={log.id} className="flex items-start gap-3 px-4 py-2.5 leading-relaxed">
+                        <span className="text-on-band-2 shrink-0 tabular-nums">{log.timestamp}</span>
+                        <span className={`shrink-0 font-medium ${meta.cls}`}>{meta.tag}</span>
+                        <span className={`break-all flex-1 ${log.type === 'err' ? 'text-[#f0a094]' : 'text-on-band'}`}>{log.text}</span>
+                      </li>
+                    );
+                  })}
+                </ol>
+              )}
+            </div>
           </div>
         )}
 
-        {/* TAB 4: SIMULADOR ESP32 VIRTUAL */}
+        {/* ============================= SIMULADOR ============================= */}
         {activeTab === 'simulator' && (
-          <div className="space-y-4 animate-in fade-in duration-200">
-            <section className="bg-[#162032] border border-emerald-500/40 rounded-3xl p-4 sm:p-5 shadow-2xl space-y-4">
-              <div className="flex items-center justify-between border-b border-slate-800 pb-2">
-                <div className="flex items-center space-x-2">
-                  <Cpu className="w-5 h-5 text-emerald-400" />
-                  <h3 className="font-bold text-sm text-white font-heading">
-                    Simulador Virtual de Bancada
-                  </h3>
+          <div className="space-y-6">
+            <SectionTitle
+              eyebrow="Bancada de testes"
+              title="Simulador"
+              desc="Responde como o ESP32 real, para testar a app sem a placa ligada."
+            />
+
+            <div className={`${card} divide-y divide-line`}>
+              {[
+                {
+                  icon: <Radio className="w-5 h-5" aria-hidden="true" />,
+                  title: 'Presença online',
+                  desc: 'Publica "online" em status/presence.',
+                  onClick: () => handleSimulatePresence('online')
+                },
+                {
+                  icon: <Activity className="w-5 h-5" aria-hidden="true" />,
+                  title: 'Telemetria completa',
+                  desc: 'Publica o estado das 4 boxes em status/state.',
+                  onClick: handleSimulateFullState
+                },
+                {
+                  icon: <Zap className="w-5 h-5" aria-hidden="true" />,
+                  title: 'Responder PONG',
+                  desc: 'Publica um evento PONG em status/event.',
+                  onClick: handleSimulatePong
+                }
+              ].map((a) => (
+                <div key={a.title} className="flex items-center gap-4 p-5 sm:p-6">
+                  <div className="w-11 h-11 rounded-xl bg-primary-soft text-primary-ink flex items-center justify-center shrink-0">{a.icon}</div>
+                  <div className="flex-1 min-w-0">
+                    <p className="font-medium">{a.title}</p>
+                    <p className="text-xs text-ink-3 mt-0.5">{a.desc}</p>
+                  </div>
+                  <button onClick={a.onClick} disabled={!isOnline} className={`${btnSecondary} h-11 px-4 shrink-0`}>
+                    Enviar
+                  </button>
                 </div>
-                <span className="px-2 py-0.5 rounded bg-emerald-950 border border-emerald-600/60 text-emerald-300 font-mono text-[10px]">
-                  WSS Mock
-                </span>
-              </div>
-
-              <p className="text-xs text-slate-300">
-                Gera respostas automáticas idênticas às emitidas pelo hardware real da ESP32. Perfeito para validação sem a placa conectada.
-              </p>
-
-              <div className="grid grid-cols-1 sm:grid-cols-3 gap-2.5 pt-1">
-                <button
-                  onClick={() => handleSimulatePresence('online')}
-                  className="py-3 px-3 rounded-2xl bg-slate-900 hover:bg-slate-800 border border-slate-700 text-emerald-300 font-bold text-xs flex items-center justify-center space-x-2 cursor-pointer touch-manipulation"
-                >
-                  <Radio className="w-4 h-4 text-emerald-400" />
-                  <span>Emitir Presença ONLINE</span>
-                </button>
-
-                <button
-                  onClick={handleSimulateFullState}
-                  className="py-3 px-3 rounded-2xl bg-slate-900 hover:bg-slate-800 border border-slate-700 text-teal-300 font-bold text-xs flex items-center justify-center space-x-2 cursor-pointer touch-manipulation"
-                >
-                  <Activity className="w-4 h-4 text-teal-400" />
-                  <span>Emitir Telemetria (State)</span>
-                </button>
-
-                <button
-                  onClick={handleSimulatePong}
-                  className="py-3 px-3 rounded-2xl bg-slate-900 hover:bg-slate-800 border border-slate-700 text-amber-300 font-bold text-xs flex items-center justify-center space-x-2 cursor-pointer touch-manipulation"
-                >
-                  <Zap className="w-4 h-4 text-amber-400" />
-                  <span>Responder PONG ao Ping</span>
-                </button>
-              </div>
-            </section>
+              ))}
+            </div>
           </div>
         )}
-
       </main>
 
-      {/* ==============================================================================
-          BOTTOM MOBILE NAVIGATION BAR (APP NATIVE NAVIGATION)
-         ============================================================================== */}
-      <nav className="sm:hidden fixed bottom-0 left-0 right-0 z-40 bg-[#0f172a]/95 backdrop-blur-md border-t border-slate-800 shadow-[0_-8px_24px_rgba(0,0,0,0.4)] px-2 pt-1 pb-[max(0.75rem,env(safe-area-inset-bottom))]">
-        <div className="grid grid-cols-4 gap-1 max-w-md mx-auto">
-          
-          <button
-            onClick={() => setActiveTab('boxes')}
-            className={`min-h-[50px] py-1 px-1 rounded-2xl flex flex-col items-center justify-center transition-all select-none touch-manipulation cursor-pointer relative ${
-              activeTab === 'boxes'
-                ? 'text-emerald-400 font-bold'
-                : 'text-slate-400 hover:text-slate-200'
-            }`}
-          >
-            {activeTab === 'boxes' && (
-              <span className="absolute top-1 w-6 h-1 bg-emerald-400 rounded-full animate-in fade-in duration-200"></span>
-            )}
-            <Layers className="w-5 h-5 mb-0.5" />
-            <span className="text-[10px] leading-none">Baias</span>
-          </button>
-
-          <button
-            onClick={() => setActiveTab('modes')}
-            className={`min-h-[50px] py-1 px-1 rounded-2xl flex flex-col items-center justify-center transition-all select-none touch-manipulation cursor-pointer relative ${
-              activeTab === 'modes'
-                ? 'text-emerald-400 font-bold'
-                : 'text-slate-400 hover:text-slate-200'
-            }`}
-          >
-            {activeTab === 'modes' && (
-              <span className="absolute top-1 w-6 h-1 bg-emerald-400 rounded-full animate-in fade-in duration-200"></span>
-            )}
-            <Clock className="w-5 h-5 mb-0.5" />
-            <span className="text-[10px] leading-none">Timer</span>
-          </button>
-
-          <button
-            onClick={() => setActiveTab('logs')}
-            className={`min-h-[50px] py-1 px-1 rounded-2xl flex flex-col items-center justify-center transition-all select-none touch-manipulation cursor-pointer relative ${
-              activeTab === 'logs'
-                ? 'text-emerald-400 font-bold'
-                : 'text-slate-400 hover:text-slate-200'
-            }`}
-          >
-            {activeTab === 'logs' && (
-              <span className="absolute top-1 w-6 h-1 bg-emerald-400 rounded-full animate-in fade-in duration-200"></span>
-            )}
-            <Terminal className="w-5 h-5 mb-0.5" />
-            <span className="text-[10px] leading-none">Consola</span>
-          </button>
-
-          <button
-            onClick={() => setActiveTab('simulator')}
-            className={`min-h-[50px] py-1 px-1 rounded-2xl flex flex-col items-center justify-center transition-all select-none touch-manipulation cursor-pointer relative ${
-              activeTab === 'simulator'
-                ? 'text-emerald-400 font-bold'
-                : 'text-slate-400 hover:text-slate-200'
-            }`}
-          >
-            {activeTab === 'simulator' && (
-              <span className="absolute top-1 w-6 h-1 bg-emerald-400 rounded-full animate-in fade-in duration-200"></span>
-            )}
-            <Cpu className="w-5 h-5 mb-0.5" />
-            <span className="text-[10px] leading-none">Simulador</span>
-          </button>
+      {/* Navegação inferior (telemóvel) */}
+      <nav
+        className="sm:hidden fixed bottom-0 inset-x-0 z-40 bg-band text-on-band border-t border-brass/30 pb-[env(safe-area-inset-bottom)]"
+        aria-label="Secções"
+      >
+        <div className="grid grid-cols-4 max-w-md mx-auto">
+          {tabs.map((tab) => {
+            const active = activeTab === tab.id;
+            return (
+              <button
+                key={tab.id}
+                onClick={() => setActiveTab(tab.id)}
+                aria-current={active ? 'page' : undefined}
+                className={`relative h-16 flex flex-col items-center justify-center gap-1 text-xs transition-colors duration-150 touch-manipulation ${
+                  active ? 'text-brass font-medium' : 'text-on-band-2'
+                }`}
+              >
+                {active && <span className="absolute top-0 w-8 h-[2px] rounded-b bg-brass" aria-hidden="true" />}
+                {tab.icon}
+                {tab.label}
+              </button>
+            );
+          })}
         </div>
       </nav>
 
-      {/* ==============================================================================
-          SETTINGS MODAL / DRAWER (CLIENT ID & MACHINE ID CONFIG)
-         ============================================================================== */}
+      {/* Definições */}
       {showSettingsModal && (
-        <div className="fixed inset-0 z-50 bg-black/70 backdrop-blur-sm flex items-end sm:items-center justify-center p-0 sm:p-4 animate-in fade-in duration-150">
-          <div className="w-full sm:max-w-md bg-[#162032] border border-slate-700/80 rounded-t-3xl sm:rounded-3xl p-5 sm:p-6 shadow-2xl space-y-4 animate-in slide-in-from-bottom-6 sm:slide-in-from-bottom-2 duration-200">
-            <div className="flex items-center justify-between pb-3 border-b border-slate-700/60">
-              <div className="flex items-center space-x-2">
-                <Settings className="w-5 h-5 text-emerald-400" />
-                <h3 className="font-extrabold text-base text-white font-heading">
-                  Definições do Alvo MQTT
-                </h3>
+        <div
+          className="fixed inset-0 z-50 bg-[#0a120e]/60 backdrop-blur-sm flex items-end sm:items-center justify-center sm:p-4"
+          onClick={(e) => {
+            if (e.target === e.currentTarget) setShowSettingsModal(false);
+          }}
+        >
+          <div
+            role="dialog"
+            aria-modal="true"
+            aria-labelledby="settings-title"
+            className="w-full sm:max-w-md bg-surface rounded-t-3xl sm:rounded-3xl p-6 sm:p-8 pb-[max(1.5rem,env(safe-area-inset-bottom))] space-y-6 shadow-2xl"
+          >
+            <div className="flex items-start justify-between">
+              <div>
+                <p className="eyebrow text-brass">Ligação</p>
+                <h2 id="settings-title" className="font-display text-2xl font-medium mt-1">
+                  Definições
+                </h2>
               </div>
               <button
                 onClick={() => setShowSettingsModal(false)}
-                className="p-1 rounded-xl text-slate-400 hover:text-white hover:bg-slate-800 transition-colors cursor-pointer"
+                className="inline-flex items-center justify-center w-11 h-11 -mr-2 rounded-xl text-ink-2 hover:text-ink hover:bg-subtle"
+                aria-label="Fechar"
               >
                 <X className="w-5 h-5" />
               </button>
             </div>
 
-            <form onSubmit={handleApplyNewTarget} className="space-y-4">
-              <div className="space-y-1.5">
-                <label className="text-xs font-semibold text-slate-300 uppercase tracking-wider block">
-                  Client ID (Cliente / Quinta)
+            <form onSubmit={handleApplyNewTarget} className="space-y-5">
+              <div>
+                <label htmlFor="cfg-client" className={label}>
+                  Cliente
                 </label>
                 <input
+                  id="cfg-client"
                   type="text"
                   value={tempClientId}
                   onChange={(e) => setTempClientId(e.target.value)}
                   placeholder="Emanuel"
-                  className="w-full px-3.5 py-2.5 rounded-xl bg-slate-900 border border-slate-700 text-slate-100 text-sm font-mono focus:outline-none focus:border-emerald-500"
+                  className={`${input} font-mono`}
+                  autoFocus
                 />
               </div>
 
-              <div className="space-y-1.5">
-                <label className="text-xs font-semibold text-slate-300 uppercase tracking-wider block">
-                  Machine ID (Armário / Caixa)
+              <div>
+                <label htmlFor="cfg-machine" className={label}>
+                  Armário
                 </label>
                 <input
+                  id="cfg-machine"
                   type="text"
                   value={tempMachineId}
                   onChange={(e) => setTempMachineId(e.target.value)}
                   placeholder="Maquina1"
-                  className="w-full px-3.5 py-2.5 rounded-xl bg-slate-900 border border-slate-700 text-slate-100 text-sm font-mono focus:outline-none focus:border-emerald-500"
+                  className={`${input} font-mono`}
                 />
               </div>
 
-              {/* Active Base Topic Preview */}
-              <div className="p-2.5 rounded-xl bg-slate-950 border border-slate-800 text-[11px] font-mono text-slate-400 space-y-1">
-                <span className="text-[10px] text-slate-500 uppercase font-semibold block">Tópico Ativo:</span>
-                <span className="text-emerald-300 break-all">
-                  gallopit/{tempClientId || '{client}'}/{tempMachineId || '{machine}'}/status/#
+              <p className="text-xs text-ink-3">
+                Tópico:{' '}
+                <span className="font-mono text-ink-2 break-all">
+                  gallopit/{tempClientId || '{cliente}'}/{tempMachineId || '{armário}'}/…
                 </span>
-              </div>
+              </p>
 
-              <div className="grid grid-cols-2 gap-2 pt-2">
-                <button
-                  type="button"
-                  onClick={() => setShowSettingsModal(false)}
-                  className="w-full py-2.5 px-3 rounded-xl bg-slate-800 hover:bg-slate-700 text-slate-300 font-bold text-xs transition-colors cursor-pointer"
-                >
+              <div className="grid grid-cols-2 gap-3">
+                <button type="button" onClick={() => setShowSettingsModal(false)} className={`${btnSecondary} h-12`}>
                   Cancelar
                 </button>
-                <button
-                  type="submit"
-                  className="w-full py-2.5 px-3 rounded-xl bg-emerald-500 hover:bg-emerald-400 text-slate-950 font-bold text-xs transition-colors shadow-md cursor-pointer flex items-center justify-center space-x-1"
-                >
-                  <RotateCcw className="w-3.5 h-3.5" />
-                  <span>Aplicar e Ligar</span>
-                </button>
-              </div>
-
-              {/* Logout Option in Settings */}
-              <div className="pt-2 border-t border-slate-800">
-                <button
-                  type="button"
-                  onClick={handleLogout}
-                  className="w-full py-2.5 px-3 rounded-xl bg-rose-950/40 hover:bg-rose-900/60 border border-rose-800/50 text-rose-300 font-bold text-xs transition-colors cursor-pointer flex items-center justify-center space-x-2"
-                >
-                  <LogOut className="w-3.5 h-3.5" />
-                  <span>Terminar Sessão (Sair da Conta)</span>
+                <button type="submit" className={`${btnPrimary} h-12`}>
+                  Aplicar
                 </button>
               </div>
             </form>
+
+            <div className="brass-rule" />
+            <button onClick={handleLogout} className={`${btnBase} h-11 w-full text-danger hover:bg-danger-soft`}>
+              <LogOut className="w-4 h-4" aria-hidden="true" />
+              Terminar sessão
+            </button>
           </div>
         </div>
       )}
-
     </div>
   );
 }
