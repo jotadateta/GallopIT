@@ -1,5 +1,5 @@
 -- ==============================================================================
--- EQUILOCK / GALLOPIT - SCHEMA SQL E POLÍTICAS RLS NO SUPABASE
+-- GALLOPIT - SCHEMA SQL E POLÍTICAS RLS NO SUPABASE
 -- Sistema de Autenticação e Gestão de Permissões RBAC (DEVELOPER, CLIENT_ADMIN, OPERATOR)
 -- ==============================================================================
 

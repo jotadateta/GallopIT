@@ -382,7 +382,7 @@ export async function loginWithCredentials(
       email: 'admin@gallopit.com',
       full_name: 'ADMIN (Super Administrador)',
       role: 'DEVELOPER',
-      company_name: 'Gallopit / EquiLock Central',
+      company_name: 'GallopIT Central',
       created_at: new Date().toISOString()
     };
     setStoredActiveUser(adminUser);
@@ -424,7 +424,7 @@ export async function registrarEventoHistorico(
     modo: modoStr,
     origem: modoStr,
     cliente_id: activeUser?.client_admin_id || activeUser?.id || 'demo_client',
-    cliente_email: activeUser?.email || 'sistema@equilock.com',
+    cliente_email: activeUser?.email || 'sistema@gallopit.local',
     user_id: activeUser?.id,
     user_name: activeUser?.full_name,
     machine_id: machineId

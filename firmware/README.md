@@ -1,17 +1,26 @@
-# Firmware IoT do EquiLock
+# Firmware do GallopIT
 
-Esta pasta irá conter o código do microcontrolador (ex: ESP32 ou ESP8266) responsável pelo controlo físico das fechaduras (solenoides), dos LEDs e da lógica local de tempo.
+Firmware do armário (ESP32, PlatformIO, Arduino, PubSubClient, ArduinoJson).
 
-## Regras Físicas do Hardware
-* **Atuação Segura:** O solenoide de cada fechadura só deve receber energia por exatos **4 segundos**.
-* **Prevenção de Cliques Duplos (Spam):** O firmware deve ignorar comandos repetidos num curto intervalo de tempo.
-* **Comportamento do LED:**
-  * *Piscar lento:* Procurando rede Wi-Fi / reconectando.
-  * *Fixo por 3 segundos:* Sucesso na conexão.
-  * *Piscar rápido (5s):* Aviso prévio de abertura iminente da porta.
-  * *Fixo por 4 segundos:* Abertura em curso.
-  * *Apagado:* Operação normal.
+## O que faz hoje
 
-## Lógica Autónoma (Offline)
-* O firmware deve guardar o modo de operação principal (`DELAY` ou `AGENDA`), os horários configurados para cada box e o tempo de intervalo da sequência na memória não-volátil (EEPROM/Preferences).
-* Caso o sinal de internet caia, o microcontrolador deve continuar a executar as sequências ou agendamentos agendados recorrendo ao seu relógio interno (NTP com RTC interno/software timer).
+- Liga ao Wi-Fi guardado; se não conseguir, abre o portal `GallopIT-Setup-<MAC>` em `http://192.168.4.1`.
+- Liga ao broker MQTT e trata os comandos descritos em [docs/protocolo-mqtt.md](../docs/protocolo-mqtt.md).
+- Cada abertura dá um pulso de 4 s ao trinco do nível (relés Active-LOW nos GPIO 17, 5, 18, 19 para os níveis 1 a 4).
+- Guarda na flash (NVS) o estado `ABERTA`/`ARMADA`, o modo, o intervalo da sequência e os horários.
+- LED de estado no GPIO 2: pisca lento à procura de Wi-Fi ou em modo setup, fixo 4 s durante uma abertura.
+
+## Comandos
+
+```bash
+pio run              # compilar
+pio run -t upload    # gravar
+pio device monitor   # consola série a 115200
+```
+
+## Próximos passos (decididos)
+
+- Relógio próprio e memória para correr a agenda sem internet (ESP32 ou outro microcontrolador).
+- Fuso horário enviado pela app, sem ser preciso mudar o firmware.
+- Bloquear "abrir todas" ao mesmo tempo por causa do pico de corrente, e respeitar a ordem de baixo para cima.
+- Luz RGB para ver ao longe se há feno, se está a meio ou se vai dispensar (inclui o aviso prévio).

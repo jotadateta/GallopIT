@@ -1,96 +1,43 @@
-# GallopIT: Sistema de Cavalariça Inteligente IoT (v1.0 Estável MVP)
+# GallopIT
 
-> **GallopIT v1.0 - Versão Estável de Lançamento MVP**  
-> Repositório oficial contendo o firmware para ESP32, a aplicação Web em React + Vite + Tailwind, o utilitário Python Tester e a documentação completa de campo em LaTeX e Markdown.
+Dispensador automático de feno para boxes de cavalos, comandado por uma web app.
 
----
+O armário tem prateleiras presas por dobradiças e seguras por trincos elétricos. Quando um trinco abre, a prateleira cai por gravidade e a dose cai para a box. As prateleiras abrem por ordem, de baixo para cima: o nível 1 (o mais baixo) dá a primeira dose, depois o nível 2, e assim por diante. Um nível de cima não larga nada enquanto os de baixo estiverem fechados.
 
-## 🚀 Visão Geral do Sistema
+O protótipo atual tem 4 níveis, um ESP32 com módulo de 4 relés e trincos de 12 V.
 
-O **GallopIT v1.0** é uma plataforma IoT completa para gestão inteligente de baias (boxes) em cavalariças modernas. O sistema permite controlo remoto das fechaduras solenoides (pulsos de 4s), agendamento por horário (NTP) ou temporizador sequencial, monitorização de presença e histórico de auditoria em tempo real.
+## Estado
 
----
+Protótipo de bancada. A web app está publicada no Cloudflare; o firmware funciona com Wi-Fi e broker MQTT público. Pendências físicas em [docs/gestao_tarefas_hardware.md](docs/gestao_tarefas_hardware.md) e limitações do firmware em [docs/protocolo-mqtt.md](docs/protocolo-mqtt.md#limitações-conhecidas-do-firmware-atual).
 
-## 📁 Estrutura do Repositório
+## Como funciona
 
-```text
-GallopIT/
-├── README.md                  # Este ficheiro
-├── CLAUDE.md                  # Contexto do projeto para o Claude
-├── docs/
-│   ├── GallopIT.pdf           # Manual compilado (a partir de manual_instrucoes.tex)
-│   ├── manual_instrucoes.tex  # Manual oficial de instalação e suporte telefónico (LaTeX)
-│   ├── manual_instalacao_cliente_mvp.md # Guia de campo para o técnico
-│   ├── manual_utilizador.md   # Especificação operacional, RBAC e tópicos MQTT
-│   ├── design-system.md       # Design system da web app (cores, tipografia, padrões)
-│   ├── ui/                    # Capturas de referência da interface
-│   ├── plano_validacao_mvp.md # Plano de validação do MVP
-│   ├── gestao_tarefas_hardware.md # Plano de ação de hardware e mecânica
-│   ├── business_plan.md/.tex  # Plano de negócios (SaaS)
-│   └── prompts/               # Prompts usados para gerar a web app (AI Studio)
-├── firmware/                  # ESP32 (PlatformIO, Arduino)
-│   ├── platformio.ini
-│   └── src/config.h, main.cpp # Pinos, tempos, segredo de provisionamento / firmware
-├── web/equilock-app/          # Web app React 19 + Vite 6 + Tailwind (Cloudflare)
-├── Python-Tester/             # Tester MQTT interativo (paho-mqtt)
-└── mqtt/                      # Notas de configuração do broker
-```
+1. **Instalação:** sem Wi-Fi guardado, o ESP32 cria a rede `GallopIT-Setup-<MAC>`; o Wi-Fi configura-se em `http://192.168.4.1`. Depois o armário é associado a um cliente por MQTT ([provisionamento](docs/protocolo-mqtt.md#provisionamento)).
+2. **Comunicação:** armário e web app falam por MQTT, nos tópicos `gallopit/{client_id}/{machine_id}/...` ([protocolo](docs/protocolo-mqtt.md)).
+3. **Operação:** na web app abre-se um nível à mão, corre-se uma sequência temporizada (níveis 1 a 4 com X minutos entre eles) ou define-se uma hora diária por nível (agenda por NTP).
+4. **Estado:** cada abertura é um pulso de 4 s; o nível fica `ABERTA` até o tratador recarregar a prateleira e a "armar" na app.
+5. **Utilizadores:** `DEVELOPER`, `CLIENT_ADMIN` (dono da cavalariça) e `OPERATOR` (tratador), com Supabase. Sem Supabase, a app usa dados de demonstração no browser.
 
-## ⚡ Arranque rápido
+## Estrutura
+
+| Pasta | O quê |
+| --- | --- |
+| `firmware/` | Firmware do ESP32 (PlatformIO, Arduino) |
+| `web/equilock-app/` | Web app (React 19, Vite 6, Tailwind 4, mqtt.js, Supabase), publicada no Cloudflare Workers |
+| `Python-Tester/` | Tester MQTT interativo para validar o hardware |
+| `mqtt/` | Notas para montar um broker próprio |
+| `docs/` | Protocolo MQTT, design system, capturas da interface e tarefas de hardware |
+
+A pasta da web app ainda se chama `equilock-app` porque o Cloudflare faz o build a partir dela. Mudar o nome obriga a mudar o "Root directory" nas definições do Cloudflare.
+
+## Arranque rápido
 
 | Parte | Comandos |
-| :--- | :--- |
-| Web app | `cd web/equilock-app && npm install && npm run dev` |
+| --- | --- |
+| Web app | `cd web/equilock-app && npm install && npm run dev` (porta 3000) |
 | Firmware | `cd firmware && pio run -t upload && pio device monitor` |
 | Tester | `cd Python-Tester && pip install -r requirements.txt && python gallopit_tester.py` |
-| Manual PDF | `cd docs && pdflatex manual_instrucoes.tex` |
 
-## 🔐 Configuração fora do repositório
+## Deploy da web app
 
-Não há ficheiros `.env` obrigatórios. Segredos novos vão para `.env.local` (web) ou para um `secrets.h` local (firmware), ambos ignorados pelo git. As credenciais do Supabase, do Cloudflare e do GitHub configuram-se nos respetivos painéis.
-
----
-
-## 🛠️ Especificações Técnicas (v1.0 Estável)
-
-1. **Web App React (Pronta para Cloudflare):**
-   * Interface moderna com suporte para controlo manual de baias, re-armamento, agendamentos, timers, simulador embutido e consola de auditoria.
-   * Conexão via **WebSocket Seguro (WSS)** ao broker MQTT público de alta disponibilidade (`wss://broker.emqx.io:8084/mqtt`).
-   * Validação de PING com timeout de 3,5s (sinaliza automaticamente `ESP32: OFFLINE` quando desligado).
-
-2. **Firmware ESP32:**
-   * **Active-LOW Relay Logic:** Previne disparos acidentais das fechaduras solenoides durante o boot.
-   * **Estado Latch Permanente (NVS Flash):** Preserva o estado `ARMADA` vs `ABERTA` mesmo em caso de falha de energia.
-   * **Captive Portal AP:** Cria a rede `GallopIT-Setup-[MAC]` em `http://192.168.4.1` para configuração manual de Wi-Fi sem necessidade de reprogramação.
-
----
-
-## 🌩️ Como Fazer Deploy da Web App no Cloudflare
-
-Para colocar o site online no Cloudflare:
-
-1. Acede ao painel do **Cloudflare Dashboard** $\rightarrow$ **Workers & Pages** $\rightarrow$ **Create Application** $\rightarrow$ **Connect to Git**.
-2. Seleciona o teu repositório GitHub: `jotadateta/GallopIT`.
-3. Configura os parâmetros de Build:
-   * **Root directory:** `web/equilock-app`
-   * **Build command:** `bun run build` (ou `npm run build`)
-   * **Deploy command:** `npx wrangler deploy`
-4. Clica em **Save and Deploy**. Em 1 minuto o teu site estará online no Cloudflare!
-
----
-
-## 📡 Tabela Rápida de Tópicos MQTT
-
-Tópico base: `gallopit/{client_id}/{machine_id}/...`
-
-| Ação / Sinal | Tópico | Payload | Função |
-| :--- | :--- | :--- | :--- |
-| **Abrir Box 1** | `.../box/1/open` | `{}` | Ativa solenoide 1 (4s) e marca `ABERTA`. |
-| **Armar Box 1** | `.../box/1/arm` | `{}` | Marca Box 1 como `ARMADA`. |
-| **Status Box 1** | `.../box/1/status` | - | Retorna `"ABERTA"` ou `"ARMADA"` (Retained). |
-| **PING Teste** | `.../cmd/ping` | `{}` | Responde com `PONG` em `< 20ms`. |
-| **Presença** | `.../status/presence` | - | Retorna `"online"` ou `"offline"`. |
-| **Estado Total** | `.../status/state` | - | Payload JSON completo de telemetria (1024B). |
-
----
-*GallopIT v1.0 - Plataforma Autónoma de Cavalariças IoT*
+Cloudflare Workers ligado a este repositório: root `web/equilock-app`, build `npm run build`, deploy `npx wrangler deploy`. Os branches têm pré-visualização própria.
