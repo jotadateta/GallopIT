@@ -3,7 +3,7 @@
 
 #include <Arduino.h>
 
-// --- Identificadores de Setup e Segurança (GallopIT v2.1) ---
+// --- Identificadores de Setup e Segurança ---
 #define SYSTEM_PREFIX       "gallopit"
 #define PROVISIONING_SECRET "GALLOPIT_SECURE_AUTH_KEY_2026" // Chave secreta para setup inicial seguro
 

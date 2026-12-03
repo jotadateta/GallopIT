@@ -1,6 +1,6 @@
 #!/usr/bin/env python3
 """
- GallopIT - Terminal MQTT Tester & Validador de Hardware v2.2
+ GallopIT - Terminal MQTT Tester & Validador de Hardware
  Testes interativos com suporte a Estado Lógico (ABERTA vs ARMADA), PING de Conexão e Menu sob Procura.
 """
 

@@ -1,4 +1,4 @@
-# Configurações do Broker MQTT do EquiLock
+# Broker MQTT próprio para o GallopIT
 
 Esta pasta contém especificações, esquemas JSON e guias para a configuração do broker MQTT que servirá de ponte de comunicação entre o painel de controlo web e o armário de hardware físico.
 
@@ -22,4 +22,4 @@ allow_anonymous true
 ```
 
 ## Estrutura de Tópicos
-Consulte a secção **Referência Técnica** no [Manual do Utilizador](../docs/manual_utilizador.md) para verificar a lista de tópicos e payloads esperados pelo sistema.
+Ver [docs/protocolo-mqtt.md](../docs/protocolo-mqtt.md).
