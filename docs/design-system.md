@@ -38,6 +38,7 @@ Definidas em `src/index.css` como variáveis CSS e expostas ao Tailwind com `@th
 - **Ferradura** (`Horseshoe`, `BrandMark`): marca da app, em latão sobre verde.
 - **Porta de box** (`StallDoor`): meia-porta com travessa em X quando fechada; folha aberta e interior visível quando aberta.
 - **Numeração romana** (Box I a IV) e **filete de latão** (`.brass-rule`).
+- **Estante ilustrada** (ecrã das boxes): o armário desenhado em madeira, com um nível por prateleira (I em cima, IV em baixo). Cada nível tem uma porta que tomba para a frente quando abre (mostrando a ração), placa de latão com o número, estado, hora agendada e o seu botão Abrir/Armar. Tokens `--wood*`, `--bay`, `--interior`, `--hay`; classes `.cabinet-*`, `.shelf-*`, `.compartment*` em `src/index.css`.
 - **Saudação** no ecrã das boxes: data, "Bom dia / Boa tarde / Boa noite", resumo do estado e próxima abertura agendada.
 
 ## Forma e movimento
