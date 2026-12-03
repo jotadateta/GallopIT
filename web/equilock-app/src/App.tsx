@@ -21,7 +21,8 @@ import {
   EyeOff,
   LogOut,
   AlertCircle,
-  LayoutGrid
+  LayoutGrid,
+  ArrowDown
 } from 'lucide-react';
 import { GallopItMqttClient } from './lib/mqttClient';
 import { Esp32FullStatePayload } from './types';
@@ -802,11 +803,17 @@ export default function App() {
                   </span>
                 </div>
 
-                <ol className="space-y-0">
-                  {boxes.map((box, i) => {
+                {/* Nível I em baixo: é a primeira dose a cair. As prateleiras abrem de baixo para cima. */}
+                <ol className="space-y-0" aria-label="Níveis, de cima para baixo">
+                  {[...boxes].sort((a, b) => b.id - a.id).map((box, i) => {
                     const isAberta = box.status === 'ABERTA';
                     const isPulsando = box.pulseCountdown > 0 || box.rele_ativo;
                     const nivel = ROMAN[box.id - 1] || String(box.id);
+                    // A prateleira só cai se as de baixo já tiverem aberto
+                    const esperaPor = [...boxes]
+                      .sort((a, b) => a.id - b.id)
+                      .find((b) => b.id < box.id && b.status !== 'ABERTA');
+                    const nivelEspera = esperaPor ? ROMAN[esperaPor.id - 1] || String(esperaPor.id) : null;
 
                     return (
                       <li key={box.id} className="relative">
@@ -816,18 +823,16 @@ export default function App() {
                             isPulsando ? 'shelf-bay--active' : ''
                           }`}
                         >
-                          {/* Compartimento com a porta (abre para baixo) */}
+                          {/* Compartimento: prateleira em dobradiça, presa pelo trinco elétrico */}
                           <div
                             className={`compartment shrink-0 w-28 sm:w-44 ${isAberta ? 'is-open' : ''}`}
                             aria-hidden="true"
                           >
-                            <div className="compartment-interior">
-                              <span className="hay" />
-                            </div>
-                            <div className="compartment-door">
-                              <span className="door-plaque font-display">{nivel}</span>
-                              <span className="door-lock" />
-                            </div>
+                            <span className="level-plaque font-display">{nivel}</span>
+                            <span className="hay" />
+                            <span className="shelf-flap" />
+                            <span className="flap-hinge" />
+                            <span className="flap-latch" />
                           </div>
 
                           {/* Informação + botão do nível */}
@@ -857,6 +862,11 @@ export default function App() {
                                     <div key={`pulse-${box.id}`} className="h-full bg-accent pulse-bar" />
                                   </div>
                                 </div>
+                              ) : !isAberta && nivelEspera ? (
+                                <p className="mt-1 flex items-center gap-1.5 text-xs sm:text-sm text-ink-2">
+                                  <ArrowDown className="w-3.5 h-3.5 text-brass shrink-0" aria-hidden="true" />
+                                  <span className="truncate">Abre depois do nível {nivelEspera}</span>
+                                </p>
                               ) : (
                                 <p className="mt-1 flex items-center gap-1.5 text-xs sm:text-sm text-ink-2">
                                   <Clock className="w-3.5 h-3.5 text-brass shrink-0" aria-hidden="true" />
@@ -880,9 +890,13 @@ export default function App() {
                             ) : (
                               <button
                                 onClick={() => handleAbrirBox(box.id)}
-                                disabled={!isOnline || isPulsando}
+                                disabled={!isOnline || isPulsando || !!esperaPor}
                                 className={`${btnPrimary} h-11 sm:h-12 w-full sm:w-36 shrink-0`}
-                                aria-label={`Abrir nível ${box.id}, ${box.nome}`}
+                                aria-label={
+                                  esperaPor
+                                    ? `Abrir nível ${box.id}, ${box.nome}: abre primeiro o nível ${esperaPor.id}`
+                                    : `Abrir nível ${box.id}, ${box.nome}`
+                                }
                               >
                                 <Unlock className="w-4 h-4" aria-hidden="true" />
                                 Abrir
@@ -901,8 +915,9 @@ export default function App() {
                 <span className="cabinet-foot" />
               </div>
               <figcaption className="text-xs text-ink-3 text-center mt-4">
-                Cada nível corresponde a uma prateleira do armário. Abrir ativa a fechadura durante 4 segundos; armar regista que a
-                prateleira foi reabastecida e fechada.
+                Cada nível é uma prateleira em dobradiça presa por um trinco elétrico. Abrir solta o trinco durante 4 segundos e a
+                prateleira cai com a dose. Abrem de baixo para cima: o nível I é a primeira dose. Armar regista que a prateleira foi
+                reabastecida e trancada.
               </figcaption>
             </figure>
           </div>

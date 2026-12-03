@@ -256,102 +256,89 @@
   border-radius: 2px;
 }
 
-/* Compartimento: interior escuro + porta que tomba para a frente */
+/* Compartimento: prateleira em dobradiça presa por um trinco elétrico.
+   Ao soltar o trinco, a prateleira roda na dobradiça e a dose cai por gravidade. */
 .compartment {
   position: relative;
   min-height: 7.5rem;
   border-radius: 0.5rem;
-  perspective: 700px;
-}
-
-.compartment-interior {
-  position: absolute;
-  inset: 0;
-  border-radius: 0.5rem;
+  overflow: hidden;
   background: radial-gradient(120% 90% at 50% 100%, #3d2a19 0%, var(--interior) 70%);
   box-shadow: 0 6px 14px rgba(0,0,0,.6) inset;
-  overflow: hidden;
 }
 
-/* Ração/feno visível quando a porta abre */
-.hay {
+/* Placa de latão com o número do nível */
+.level-plaque {
   position: absolute;
-  left: 10%;
-  right: 10%;
-  bottom: 0;
-  height: 32%;
-  border-radius: 50% 50% 0 0 / 70% 70% 0 0;
-  background: repeating-linear-gradient(100deg, var(--hay) 0 3px, #b98d3a 3px 5px);
-  opacity: 0;
-  transform: translateY(30%);
-  transition: opacity 300ms ease 150ms, transform 400ms ease 150ms;
-}
-
-.compartment-door {
-  position: absolute;
-  inset: 0;
-  border-radius: 0.5rem;
-  background:
-    repeating-linear-gradient(90deg, rgba(0,0,0,.10) 0 1px, transparent 1px 22%),
-    linear-gradient(180deg, var(--wood-light), var(--wood));
-  border: 2px solid var(--wood-dark);
-  box-shadow: 0 1px 0 rgba(255,255,255,.25) inset, 0 4px 10px rgba(0,0,0,.25);
-  transform-origin: bottom center;
-  transition: transform 600ms cubic-bezier(.3,1.2,.4,1), filter 600ms ease;
-  display: flex;
-  align-items: center;
-  justify-content: center;
-}
-
-/* Travessa em X da meia-porta */
-.compartment-door::before,
-.compartment-door::after {
-  content: '';
-  position: absolute;
-  left: 8%;
-  right: 8%;
-  top: 50%;
-  height: 3px;
-  background: var(--wood-dark);
-  opacity: .55;
-}
-.compartment-door::before { transform: rotate(24deg); }
-.compartment-door::after { transform: rotate(-24deg); }
-
-.door-plaque {
-  position: relative;
-  z-index: 1;
-  min-width: 2.25rem;
-  padding: 0.125rem 0.5rem;
-  border-radius: 0.375rem;
+  top: 0.5rem;
+  left: 0.5rem;
+  z-index: 2;
+  min-width: 2rem;
+  padding: 0 0.4rem;
+  border-radius: 0.3rem;
   background: linear-gradient(180deg, #e8d4a3, var(--brass));
   color: #2b1d12;
-  font-size: 1.125rem;
+  font-size: 0.95rem;
+  line-height: 1.5rem;
   text-align: center;
   box-shadow: 0 1px 2px rgba(0,0,0,.4);
 }
 
-.door-lock {
+/* A prateleira (tábua) em repouso, horizontal */
+.shelf-flap {
   position: absolute;
-  right: 0.5rem;
-  top: 50%;
-  width: 0.625rem;
-  height: 1.25rem;
-  margin-top: -0.625rem;
+  left: 10%;
+  right: 10%;
+  bottom: 24%;
+  height: 0.6rem;
+  border-radius: 2px;
+  background: linear-gradient(180deg, var(--wood-light), var(--wood-dark));
+  border-top: 1px solid var(--brass);
+  box-shadow: 0 3px 6px rgba(0,0,0,.5);
+  transform-origin: 0 50%;
+  transition: transform 450ms cubic-bezier(.55,0,.85,.35);
+}
+
+/* Dobradiça (esquerda) e trinco elétrico (direita) */
+.flap-hinge {
+  position: absolute;
+  left: calc(10% - 0.35rem);
+  bottom: calc(24% - 0.05rem);
+  width: 0.7rem;
+  height: 0.7rem;
+  border-radius: 50%;
+  background: radial-gradient(circle at 35% 35%, #f0dfb4, var(--brass) 60%, #6e5428);
+  box-shadow: 0 1px 2px rgba(0,0,0,.5);
+}
+
+.flap-latch {
+  position: absolute;
+  right: calc(10% - 0.6rem);
+  bottom: calc(24% - 0.2rem);
+  width: 0.9rem;
+  height: 1rem;
   border-radius: 0.2rem;
   background: linear-gradient(180deg, #e8d4a3, var(--brass));
-  box-shadow: 0 1px 2px rgba(0,0,0,.4);
+  box-shadow: 0 1px 2px rgba(0,0,0,.5);
+  transition: transform 200ms ease;
 }
 
-.compartment.is-open .compartment-door {
-  transform: rotateX(-72deg);
-  filter: brightness(.85);
+/* A dose (feno/ração) pousada na prateleira */
+.hay {
+  position: absolute;
+  left: 16%;
+  right: 18%;
+  bottom: calc(24% + 0.6rem);
+  height: 28%;
+  border-radius: 50% 50% 0 0 / 80% 80% 0 0;
+  background: repeating-linear-gradient(100deg, var(--hay) 0 3px, #b98d3a 3px 5px);
+  transition: transform 550ms cubic-bezier(.55,0,1,.45) 80ms, opacity 300ms ease 330ms;
 }
 
-.compartment.is-open .hay {
-  opacity: 1;
-  transform: none;
-}
+/* Aberta: trinco recolhe, a prateleira cai na dobradiça e a dose cai */
+.compartment.is-open .flap-latch { transform: translateX(0.5rem); }
+.compartment.is-open .shelf-flap { transform: rotate(58deg); }
+.compartment.is-open .hay { transform: translate(18%, 220%) rotate(28deg); opacity: 0; }
 
 /* Barra de progresso do pulso de 4 s da solenoide */
 @keyframes pulse-progress {
