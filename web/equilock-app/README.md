@@ -1,6 +1,6 @@
-# GallopIT Web App (equilock-app)
+# Web app do GallopIT
 
-Painel de controlo das cavalariças: React 19 + Vite 6 + Tailwind 4, MQTT por WebSocket seguro e Supabase (autenticação, RBAC e auditoria).
+Painel de controlo do dispensador: React 19 + Vite 6 + Tailwind 4, MQTT por WebSocket seguro e Supabase (autenticação, RBAC e auditoria).
 
 ## Correr localmente
 
