@@ -41,6 +41,15 @@
   --danger: #a3261c;
   --danger-soft: #f8e3df;
 
+  /* Madeira do armário (ilustração da estante) */
+  --wood: #8a5f38;
+  --wood-dark: #6a4526;
+  --wood-light: #a87a4f;
+  --wood-label: #f3e3c4;
+  --bay: #fbf6ec;
+  --interior: #2b1d12;
+  --hay: #d9b45f;
+
   color-scheme: light;
 }
 
@@ -76,6 +85,14 @@
 
     --danger: #f08a7e;
     --danger-soft: #301a17;
+
+    --wood: #5e3f25;
+    --wood-dark: #432c19;
+    --wood-light: #7a5535;
+    --wood-label: #e7d3ad;
+    --bay: #15221a;
+    --interior: #0b0805;
+    --hay: #b8923f;
 
     color-scheme: dark;
   }
@@ -192,6 +209,136 @@
     box-shadow: 0 1px 0 rgba(255, 255, 255, 0.6) inset, 0 1px 2px rgba(23, 38, 29, 0.04), 0 12px 32px -16px rgba(23, 38, 29, 0.18);
   }
 }
+
+/* ============================================================
+   Estante ilustrada (ecrã das boxes)
+   ============================================================ */
+.cabinet-frame {
+  background:
+    repeating-linear-gradient(90deg, rgba(0,0,0,.05) 0 2px, transparent 2px 46px),
+    linear-gradient(180deg, var(--wood-light), var(--wood) 30%, var(--wood-dark));
+  box-shadow: 0 1px 0 rgba(255,255,255,.18) inset, 0 -2px 0 rgba(0,0,0,.25) inset, 0 24px 48px -24px rgba(23,38,29,.55);
+  border: 1px solid var(--wood-dark);
+}
+
+.cabinet-crown {
+  background: linear-gradient(180deg, var(--wood-light), var(--wood-dark));
+  border: 1px solid var(--wood-dark);
+  border-bottom: 0;
+  box-shadow: 0 -1px 0 var(--brass) inset;
+}
+
+.cabinet-foot {
+  display: block;
+  width: 2.25rem;
+  height: 0.75rem;
+  border-radius: 0 0 0.5rem 0.5rem;
+  background: var(--wood-dark);
+}
+
+.shelf-bay {
+  background: var(--bay);
+  border-radius: 0.75rem;
+  box-shadow: 0 2px 6px rgba(0,0,0,.18) inset;
+  transition: box-shadow 200ms ease;
+}
+
+.shelf-bay--active {
+  box-shadow: 0 2px 6px rgba(0,0,0,.18) inset, 0 0 0 2px var(--accent);
+}
+
+/* Tábua de madeira entre níveis, com filete de latão */
+.shelf-board {
+  height: 0.75rem;
+  margin: 0 -0.25rem;
+  background: linear-gradient(180deg, var(--wood-light), var(--wood-dark));
+  border-top: 1px solid var(--brass);
+  border-radius: 2px;
+}
+
+/* Compartimento: prateleira em dobradiça presa por um trinco elétrico.
+   Ao soltar o trinco, a prateleira roda na dobradiça e a dose cai por gravidade. */
+.compartment {
+  position: relative;
+  min-height: 7.5rem;
+  border-radius: 0.5rem;
+  overflow: hidden;
+  background: radial-gradient(120% 90% at 50% 100%, #3d2a19 0%, var(--interior) 70%);
+  box-shadow: 0 6px 14px rgba(0,0,0,.6) inset;
+}
+
+/* Placa de latão com o número do nível */
+.level-plaque {
+  position: absolute;
+  top: 0.5rem;
+  left: 0.5rem;
+  z-index: 2;
+  min-width: 2rem;
+  padding: 0 0.4rem;
+  border-radius: 0.3rem;
+  background: linear-gradient(180deg, #e8d4a3, var(--brass));
+  color: #2b1d12;
+  font-size: 0.95rem;
+  line-height: 1.5rem;
+  text-align: center;
+  box-shadow: 0 1px 2px rgba(0,0,0,.4);
+}
+
+/* A prateleira (tábua) em repouso, horizontal */
+.shelf-flap {
+  position: absolute;
+  left: 10%;
+  right: 10%;
+  bottom: 24%;
+  height: 0.6rem;
+  border-radius: 2px;
+  background: linear-gradient(180deg, var(--wood-light), var(--wood-dark));
+  border-top: 1px solid var(--brass);
+  box-shadow: 0 3px 6px rgba(0,0,0,.5);
+  transform-origin: 0 50%;
+  transition: transform 450ms cubic-bezier(.55,0,.85,.35);
+}
+
+/* Dobradiça (esquerda) e trinco elétrico (direita) */
+.flap-hinge {
+  position: absolute;
+  left: calc(10% - 0.35rem);
+  bottom: calc(24% - 0.05rem);
+  width: 0.7rem;
+  height: 0.7rem;
+  border-radius: 50%;
+  background: radial-gradient(circle at 35% 35%, #f0dfb4, var(--brass) 60%, #6e5428);
+  box-shadow: 0 1px 2px rgba(0,0,0,.5);
+}
+
+.flap-latch {
+  position: absolute;
+  right: calc(10% - 0.6rem);
+  bottom: calc(24% - 0.2rem);
+  width: 0.9rem;
+  height: 1rem;
+  border-radius: 0.2rem;
+  background: linear-gradient(180deg, #e8d4a3, var(--brass));
+  box-shadow: 0 1px 2px rgba(0,0,0,.5);
+  transition: transform 200ms ease;
+}
+
+/* A dose (feno/ração) pousada na prateleira */
+.hay {
+  position: absolute;
+  left: 16%;
+  right: 18%;
+  bottom: calc(24% + 0.6rem);
+  height: 28%;
+  border-radius: 50% 50% 0 0 / 80% 80% 0 0;
+  background: repeating-linear-gradient(100deg, var(--hay) 0 3px, #b98d3a 3px 5px);
+  transition: transform 550ms cubic-bezier(.55,0,1,.45) 80ms, opacity 300ms ease 330ms;
+}
+
+/* Aberta: trinco recolhe, a prateleira cai na dobradiça e a dose cai */
+.compartment.is-open .flap-latch { transform: translateX(0.5rem); }
+.compartment.is-open .shelf-flap { transform: rotate(58deg); }
+.compartment.is-open .hay { transform: translate(18%, 220%) rotate(28deg); opacity: 0; }
 
 /* Barra de progresso do pulso de 4 s da solenoide */
 @keyframes pulse-progress {
