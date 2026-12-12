@@ -25,6 +25,7 @@ import {
   ArrowDown
 } from 'lucide-react';
 import { GallopItMqttClient } from './lib/mqttClient';
+import Armario from './components/Armario';
 import { Esp32FullStatePayload } from './types';
 
 // Interface for 4-Box Cabinet State
@@ -790,22 +791,26 @@ export default function App() {
               </div>
             </div>
 
-            {/* Estante ilustrada: o armário real, com um nível por prateleira */}
-            <figure className="rise mx-auto w-full max-w-3xl" aria-label="Armário com 4 prateleiras">
-              {/* Coroa do armário */}
-              <div className="cabinet-crown mx-3 sm:mx-6 h-4 rounded-t-xl" aria-hidden="true" />
-              <div className="cabinet-frame rounded-2xl p-3 sm:p-4">
-                <div className="flex items-center justify-between px-2 pb-3">
-                  <span className="eyebrow text-[var(--wood-label)]">Armário · {machineId}</span>
-                  <span className="flex items-center gap-1.5 text-[var(--wood-label)]">
-                    <Horseshoe className="w-4 h-4" />
-                    <span className="eyebrow">GallopIT</span>
-                  </span>
+            {/* Armário animado: o protótipo real, com as prateleiras a cair por ordem */}
+            <div className="rise grid gap-6 md:gap-10 md:grid-cols-[minmax(0,320px)_1fr] items-start">
+              <Armario
+                className="mx-auto w-full max-w-[240px] sm:max-w-[280px] md:max-w-none md:sticky md:top-24"
+                niveis={boxes.map((b) => ({
+                  id: b.id,
+                  cheio: b.status !== 'ABERTA',
+                  aAbrir: b.pulseCountdown > 0 || b.rele_ativo
+                }))}
+              />
+
+              <div className="space-y-3">
+                <div className="flex items-baseline justify-between gap-3">
+                  <h2 className="font-display text-2xl font-medium">Prateleiras</h2>
+                  <span className="eyebrow text-ink-3">Armário · {machineId}</span>
                 </div>
 
-                {/* Nível I em baixo: é a primeira dose a cair. As prateleiras abrem de baixo para cima. */}
-                <ol className="space-y-0" aria-label="Níveis, de cima para baixo">
-                  {[...boxes].sort((a, b) => b.id - a.id).map((box, i) => {
+                {/* Nível IV em cima, como no armário. Abrem de baixo para cima. */}
+                <ol className="space-y-3" aria-label="Prateleiras, de cima para baixo">
+                  {[...boxes].sort((a, b) => b.id - a.id).map((box) => {
                     const isAberta = box.status === 'ABERTA';
                     const isPulsando = box.pulseCountdown > 0 || box.rele_ativo;
                     const nivel = ROMAN[box.id - 1] || String(box.id);
@@ -816,110 +821,96 @@ export default function App() {
                     const nivelEspera = esperaPor ? ROMAN[esperaPor.id - 1] || String(esperaPor.id) : null;
 
                     return (
-                      <li key={box.id} className="relative">
-                        {i > 0 && <div className="shelf-board my-0" aria-hidden="true" />}
-                        <div
-                          className={`shelf-bay flex items-stretch gap-3 sm:gap-5 p-3 sm:p-4 ${
-                            isPulsando ? 'shelf-bay--active' : ''
+                      <li
+                        key={box.id}
+                        className={`card-premium flex items-center gap-3 sm:gap-4 p-3 sm:p-4 transition-shadow ${
+                          isPulsando ? 'ring-2 ring-accent' : ''
+                        }`}
+                      >
+                        <span
+                          className={`shrink-0 grid place-items-center w-10 h-10 rounded-full font-display text-base font-semibold ${
+                            isAberta ? 'bg-subtle text-ink-3' : 'bg-primary text-on-primary'
                           }`}
+                          aria-hidden="true"
                         >
-                          {/* Compartimento: prateleira em dobradiça, presa pelo trinco elétrico */}
-                          <div
-                            className={`compartment shrink-0 w-28 sm:w-44 ${isAberta ? 'is-open' : ''}`}
-                            aria-hidden="true"
-                          >
-                            <span className="level-plaque font-display">{nivel}</span>
-                            <span className="hay" />
-                            <span className="shelf-flap" />
-                            <span className="flap-hinge" />
-                            <span className="flap-latch" />
-                          </div>
+                          {nivel}
+                        </span>
 
-                          {/* Informação + botão do nível */}
-                          <div className="flex-1 min-w-0 flex flex-col sm:flex-row sm:items-center justify-between gap-3 sm:gap-6 py-0.5">
-                            <div className="min-w-0">
-                              <div className="flex items-center gap-2 flex-wrap">
-                                <p className="eyebrow text-ink-3">Nível {nivel}</p>
-                                <span
-                                  className={`inline-flex items-center gap-1 h-6 px-2 rounded-full text-xs font-medium ${
-                                    isAberta ? 'bg-accent-soft text-accent-ink' : 'bg-primary-soft text-primary-ink'
-                                  }`}
-                                >
-                                  {isAberta ? <Unlock className="w-3 h-3" aria-hidden="true" /> : <Lock className="w-3 h-3" aria-hidden="true" />}
-                                  {isAberta ? 'Aberta' : 'Armada'}
-                                </span>
+                        <div className="flex-1 min-w-0">
+                          <div className="flex items-center gap-2 flex-wrap">
+                            <h3 className="font-display text-lg font-medium leading-tight truncate">{box.nome}</h3>
+                            <span
+                              className={`inline-flex items-center gap-1 h-6 px-2 rounded-full text-xs font-medium ${
+                                isAberta ? 'bg-subtle text-ink-2' : 'bg-brass-soft text-accent-ink'
+                              }`}
+                            >
+                              {isAberta ? 'Vazia' : 'Com feno'}
+                            </span>
+                          </div>
+                          {isPulsando ? (
+                            <div className="mt-2 space-y-1.5" role="status" aria-live="polite">
+                              <div className="flex items-center justify-between text-xs sm:text-sm">
+                                <span className="text-accent-ink font-medium">Trinco solto, o feno está a cair…</span>
+                                <span className="tabular-nums text-ink-2">{box.pulseCountdown} s</span>
                               </div>
-                              <h3 className="font-display text-lg sm:text-2xl font-medium leading-tight truncate mt-1">
-                                {box.nome}
-                              </h3>
-                              {isPulsando ? (
-                                <div className="mt-2 space-y-1.5" role="status" aria-live="polite">
-                                  <div className="flex items-center justify-between text-xs sm:text-sm">
-                                    <span className="text-accent-ink font-medium">A abrir o trinco…</span>
-                                    <span className="tabular-nums text-ink-2">{box.pulseCountdown} s</span>
-                                  </div>
-                                  <div className="h-1 rounded-full bg-subtle overflow-hidden">
-                                    <div key={`pulse-${box.id}`} className="h-full bg-accent pulse-bar" />
-                                  </div>
-                                </div>
-                              ) : !isAberta && nivelEspera ? (
-                                <p className="mt-1 flex items-center gap-1.5 text-xs sm:text-sm text-ink-2">
-                                  <ArrowDown className="w-3.5 h-3.5 text-brass shrink-0" aria-hidden="true" />
-                                  <span className="truncate">Abre depois do nível {nivelEspera}</span>
-                                </p>
-                              ) : (
-                                <p className="mt-1 flex items-center gap-1.5 text-xs sm:text-sm text-ink-2">
-                                  <Clock className="w-3.5 h-3.5 text-brass shrink-0" aria-hidden="true" />
-                                  <span className="truncate">
-                                    Abre às <span className="font-mono text-ink">{box.agendaHora}</span>
-                                  </span>
-                                </p>
-                              )}
+                              <div className="h-1 rounded-full bg-subtle overflow-hidden">
+                                <div key={`pulse-${box.id}`} className="h-full bg-accent pulse-bar" />
+                              </div>
                             </div>
-
-                            {isAberta ? (
-                              <button
-                                onClick={() => handleArmarBox(box.id)}
-                                disabled={!isOnline || isPulsando}
-                                className={`${btnSecondary} h-11 sm:h-12 w-full sm:w-36 shrink-0`}
-                                aria-label={`Armar nível ${box.id}, ${box.nome}`}
-                              >
-                                <Lock className="w-4 h-4" aria-hidden="true" />
-                                Armar
-                              </button>
-                            ) : (
-                              <button
-                                onClick={() => handleAbrirBox(box.id)}
-                                disabled={!isOnline || isPulsando || !!esperaPor}
-                                className={`${btnPrimary} h-11 sm:h-12 w-full sm:w-36 shrink-0`}
-                                aria-label={
-                                  esperaPor
-                                    ? `Abrir nível ${box.id}, ${box.nome}: abre primeiro o nível ${esperaPor.id}`
-                                    : `Abrir nível ${box.id}, ${box.nome}`
-                                }
-                              >
-                                <Unlock className="w-4 h-4" aria-hidden="true" />
-                                Abrir
-                              </button>
-                            )}
-                          </div>
+                          ) : isAberta ? (
+                            <p className="mt-1 text-xs sm:text-sm text-ink-2">Já dispensou. Põe feno e arma para voltar a usar.</p>
+                          ) : nivelEspera ? (
+                            <p className="mt-1 flex items-center gap-1.5 text-xs sm:text-sm text-ink-2">
+                              <ArrowDown className="w-3.5 h-3.5 text-brass shrink-0" aria-hidden="true" />
+                              <span className="truncate">Abre depois do nível {nivelEspera}</span>
+                            </p>
+                          ) : (
+                            <p className="mt-1 flex items-center gap-1.5 text-xs sm:text-sm text-ink-2">
+                              <Clock className="w-3.5 h-3.5 text-brass shrink-0" aria-hidden="true" />
+                              <span className="truncate">
+                                Próxima a cair, às <span className="font-mono text-ink">{box.agendaHora}</span>
+                              </span>
+                            </p>
+                          )}
                         </div>
+
+                        {isAberta ? (
+                          <button
+                            onClick={() => handleArmarBox(box.id)}
+                            disabled={!isOnline || isPulsando}
+                            className={`${btnSecondary} h-11 w-24 sm:w-28 shrink-0`}
+                            aria-label={`Armar nível ${box.id}, ${box.nome}`}
+                          >
+                            <Lock className="w-4 h-4" aria-hidden="true" />
+                            Armar
+                          </button>
+                        ) : (
+                          <button
+                            onClick={() => handleAbrirBox(box.id)}
+                            disabled={!isOnline || isPulsando || !!esperaPor}
+                            className={`${btnPrimary} h-11 w-24 sm:w-28 shrink-0`}
+                            aria-label={
+                              esperaPor
+                                ? `Abrir nível ${box.id}, ${box.nome}: abre primeiro o nível ${esperaPor.id}`
+                                : `Abrir nível ${box.id}, ${box.nome}`
+                            }
+                          >
+                            <Unlock className="w-4 h-4" aria-hidden="true" />
+                            Abrir
+                          </button>
+                        )}
                       </li>
                     );
                   })}
                 </ol>
+
+                <p className="text-xs text-ink-3 pt-1">
+                  Cada prateleira está presa por uma dobradiça e por um trinco elétrico. Abrir solta o trinco durante 4 segundos:
+                  a prateleira cai, o feno desce pela rampa do fundo e sai por baixo. Abrem sempre de baixo para cima. Armar
+                  regista que a prateleira foi reabastecida e trancada.
+                </p>
               </div>
-              {/* Pés do armário */}
-              <div className="flex justify-between px-6 sm:px-10" aria-hidden="true">
-                <span className="cabinet-foot" />
-                <span className="cabinet-foot" />
-              </div>
-              <figcaption className="text-xs text-ink-3 text-center mt-4">
-                Cada nível é uma prateleira em dobradiça presa por um trinco elétrico. Abrir solta o trinco durante 4 segundos e a
-                prateleira cai com a dose. Abrem de baixo para cima: o nível I é a primeira dose. Armar regista que a prateleira foi
-                reabastecida e trancada.
-              </figcaption>
-            </figure>
+            </div>
           </div>
         )}
 
