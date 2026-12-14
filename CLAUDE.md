@@ -18,7 +18,7 @@ GallopIT é um dispensador automático de feno para boxes de cavalos. O armário
 - Tópicos: `gallopit/{client_id}/{machine_id}/...` (ver `docs/protocolo-mqtt.md`).
 - Relés Active-LOW nos GPIO 17, 5, 18, 19 (níveis 1 a 4); LED de estado no GPIO 2. Estado ARMADA/ABERTA guardado em NVS.
 - Sem Wi-Fi configurado, o ESP32 abre o AP `GallopIT-Setup-<MAC>` com portal em `http://192.168.4.1`.
-- Supabase: URL e chave publishable em `src/lib/supabaseClient.ts`; esquema em `supabase_schema_rbac.sql`. Papéis: DEVELOPER, CLIENT_ADMIN, OPERATOR. Sem Supabase, a app usa dados demo em `localStorage`.
+- Login: Supabase Auth (email e palavra-passe), cliente em `src/lib/supabaseClient.ts` (URL e chave publishable, sobrepostos por `VITE_SUPABASE_URL`/`VITE_SUPABASE_ANON_KEY`). Utilizadores criam-se no painel do Supabase. Esquema RBAC antigo em `supabase_schema_rbac.sql`, ainda por usar.
 - Deploy da web app: Cloudflare Workers ligado ao GitHub, root `web/equilock-app`, build `npm run build`, deploy `npx wrangler deploy`. O nome da pasta é histórico; mudá-lo obriga a mudar o root no Cloudflare.
 
 ## Decisões para o próximo hardware/firmware
@@ -44,5 +44,6 @@ GallopIT é um dispensador automático de feno para boxes de cavalos. O armário
 
 ## Dívida técnica conhecida
 
-- Valores sensíveis estão no código e no histórico público: `PROVISIONING_SECRET` e `AP_SETUP_PASS` (firmware e tester), login fixo `jota`/`jota123` em `App.tsx`, e um "bypass" ADMIN em `loginWithCredentials` que aceita qualquer password. Antes de ir para clientes reais: trocar a chave de provisionamento, passá-la para `secrets.h` local e retirar os bypasses.
-- O broker público não tem autenticação: qualquer pessoa que saiba os tópicos pode abrir níveis.
+- Valores sensíveis estão no código e no histórico público: `PROVISIONING_SECRET` e `AP_SETUP_PASS` (firmware e tester), Antes de ir para clientes reais: trocar a chave de provisionamento e passá-la para `secrets.h` local.
+- O broker público não tem autenticação: qualquer pessoa que saiba os tópicos pode abrir níveis. Decisão do João (dez. 2026): fica assim no protótipo; trocar os tópicos (client_id/machine_id) depois de publicar o vídeo, que os mostra.
+- O GPIO5 (nível 2) é pino de arranque do ESP32 e pode mexer no arranque, soltando a prateleira 2. Mudar para outro GPIO na próxima placa.
