@@ -27,6 +27,7 @@ import {
 import { GallopItMqttClient } from './lib/mqttClient';
 import Armario from './components/Armario';
 import { Esp32FullStatePayload } from './types';
+import { supabase } from './lib/supabaseClient';
 
 // Interface for 4-Box Cabinet State
 interface BoxItem {
@@ -120,9 +121,11 @@ const greeting = () => {
 
 export default function App() {
   // Authentication State
-  const [isAuthenticated, setIsAuthenticated] = useState<boolean>(() => {
-    return localStorage.getItem('gallopit_auth') === 'true';
-  });
+  // Sessão gerida pelo Supabase Auth (guardada e renovada pela própria biblioteca)
+  const [isAuthenticated, setIsAuthenticated] = useState(false);
+  const [authReady, setAuthReady] = useState(false);
+  const [loggingIn, setLoggingIn] = useState(false);
+  const [userEmail, setUserEmail] = useState('');
   const [loginUser, setLoginUser] = useState('');
   const [loginPass, setLoginPass] = useState('');
   const [loginError, setLoginError] = useState('');
@@ -180,22 +183,47 @@ export default function App() {
   };
 
   // Login Handler
-  const handleLogin = (e: React.FormEvent) => {
+  useEffect(() => {
+    localStorage.removeItem('gallopit_auth'); // resto do login antigo
+    supabase.auth.getSession().then(({ data }) => {
+      setIsAuthenticated(!!data.session);
+      setUserEmail(data.session?.user.email ?? '');
+      setAuthReady(true);
+    });
+    const { data: sub } = supabase.auth.onAuthStateChange((_event, session) => {
+      setIsAuthenticated(!!session);
+      setUserEmail(session?.user.email ?? '');
+    });
+    return () => sub.subscription.unsubscribe();
+  }, []);
+
+  const handleLogin = async (e: React.FormEvent) => {
     e.preventDefault();
-    if (loginUser.trim().toLowerCase() === 'jota' && loginPass.trim() === 'jota123') {
-      setIsAuthenticated(true);
-      localStorage.setItem('gallopit_auth', 'true');
-      setLoginError('');
-      addLog('Sessão iniciada com sucesso como [jota]', 'sys');
-    } else {
-      setLoginError('Credenciais inválidas. Verifique o utilizador e a palavra-passe.');
+    if (loggingIn) return;
+    setLoggingIn(true);
+    setLoginError('');
+    try {
+      const { error } = await supabase.auth.signInWithPassword({
+        email: loginUser.trim(),
+        password: loginPass
+      });
+      if (error) {
+        setLoginError('Email ou palavra-passe inválidos.');
+      } else {
+        setLoginPass('');
+        addLog(`Sessão iniciada como [${loginUser.trim()}]`, 'sys');
+      }
+    } catch {
+      setLoginError('Sem ligação ao servidor de autenticação. Tente de novo.');
+    } finally {
+      setLoggingIn(false);
     }
   };
 
   // Logout Handler
   const handleLogout = () => {
+    supabase.auth.signOut();
     setIsAuthenticated(false);
-    localStorage.removeItem('gallopit_auth');
     if (mqttClientRef.current) {
       mqttClientRef.current.disconnect();
     }
@@ -553,6 +581,10 @@ export default function App() {
   // ==============================================================================
   // ECRÃ DE AUTENTICAÇÃO
   // ==============================================================================
+  if (!authReady) {
+    return <div className="min-h-screen" aria-busy="true" />;
+  }
+
   if (!isAuthenticated) {
     return (
       <div className="min-h-screen grid lg:grid-cols-2">
@@ -586,11 +618,11 @@ export default function App() {
             <form onSubmit={handleLogin} className="space-y-5" noValidate>
               <div>
                 <label htmlFor="login-user" className={label}>
-                  Utilizador
+                  Email
                 </label>
                 <input
                   id="login-user"
-                  type="text"
+                  type="email"
                   required
                   autoComplete="username"
                   autoCapitalize="none"
@@ -640,8 +672,8 @@ export default function App() {
                 )}
               </div>
 
-              <button type="submit" className={`${btnPrimary} w-full h-12 text-base`}>
-                Entrar
+              <button type="submit" disabled={loggingIn} className={`${btnPrimary} w-full h-12 text-base`}>
+                {loggingIn ? 'A entrar…' : 'Entrar'}
               </button>
             </form>
           </div>
@@ -745,7 +777,7 @@ export default function App() {
             <section className="rise">
               <p className="eyebrow text-brass first-letter:uppercase">{today}</p>
               <h1 className="font-display text-4xl sm:text-5xl font-medium mt-2 leading-tight">
-                {greeting()}, <span className="italic">{loginUser || 'Jota'}</span>.
+                {greeting()}, <span className="italic">{userEmail.split('@')[0] || 'Jota'}</span>.
               </h1>
               <p className="text-base text-ink-2 mt-3">
                 {abertas === 0
