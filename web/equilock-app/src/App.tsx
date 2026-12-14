@@ -319,15 +319,6 @@ export default function App() {
     addLog(`Bloqueio ativado! Box 0${boxId} marcada como ARMADA`, 'sent');
   };
 
-  // 3. Abrir Todas as Boxes (`/cmd/open` -> `{"box": "all"}`)
-  const handleAbrirTodas = () => {
-    if (!mqttClientRef.current) return;
-    mqttClientRef.current.openBox('all');
-    [1, 2, 3, 4].forEach((id) => startPulseCountdown(id));
-    setBoxes((prev) => prev.map((b) => ({ ...b, status: 'ABERTA' })));
-    addLog('COMANDO MASTER: Abertura simultânea enviada para as 4 boxes!', 'sent');
-  };
-
   // 4. Armar Todas as Boxes (`/cmd/arm` -> `{"box": "all"}`)
   const handleArmarTodas = () => {
     if (!mqttClientRef.current) return;
@@ -464,15 +455,6 @@ export default function App() {
   // ==============================================================================
   // UI: estado auxiliar só de apresentação
   // ==============================================================================
-  const [confirmOpenAll, setConfirmOpenAll] = useState(false);
-
-  // A confirmação de "Abrir todas" expira ao fim de 4 s
-  useEffect(() => {
-    if (!confirmOpenAll) return;
-    const t = setTimeout(() => setConfirmOpenAll(false), 4000);
-    return () => clearTimeout(t);
-  }, [confirmOpenAll]);
-
   // Fechar o modal de definições com Escape
   useEffect(() => {
     if (!showSettingsModal) return;
@@ -767,26 +749,6 @@ export default function App() {
                 <button onClick={handleArmarTodas} disabled={!isOnline} className={`${btnSecondary} h-11 px-4`}>
                   <Lock className="w-4 h-4" aria-hidden="true" />
                   Armar todas
-                </button>
-                <button
-                  onClick={() => {
-                    if (confirmOpenAll) {
-                      setConfirmOpenAll(false);
-                      handleAbrirTodas();
-                    } else {
-                      setConfirmOpenAll(true);
-                    }
-                  }}
-                  disabled={!isOnline}
-                  className={
-                    confirmOpenAll
-                      ? `${btnBase} h-11 px-4 bg-accent text-white border border-accent`
-                      : `${btnSecondary} h-11 px-4`
-                  }
-                  aria-live="polite"
-                >
-                  <Unlock className="w-4 h-4" aria-hidden="true" />
-                  {confirmOpenAll ? 'Confirmar' : 'Abrir todas'}
                 </button>
               </div>
             </div>
