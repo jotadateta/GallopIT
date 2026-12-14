@@ -28,6 +28,5 @@ python gallopit_tester.py
 2. **Menu Interativo por Teclas:**
    * **`1`** — **Setup Seguro:** Envia a `secret_key` para provisionar o MAC da ESP32.
    * **`2` a `5`** — **Abrir Boxes 1 a 4:** Envia o comando para atuar os relés individuais por 4 segundos.
-   * **`6`** — **Abrir Todas as Boxes:** Ativa os 4 relés em simultâneo.
    * **`7`** — **Pedir Estado Atual:** Solicita à ESP32 a publicação do JSON completo em `status/state`.
    * **`8`** — **Alternar Modo:** Altera entre modo `DELAY` e `AGENDA`.

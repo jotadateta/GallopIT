@@ -238,7 +238,7 @@ export class GallopItMqttClient {
   // COMMAND PUBLISHING METHODS
   // ==============================================================================
 
-  public openBox(box: number | 'all'): boolean {
+  public openBox(box: number): boolean {
     const topic = `gallopit/${this.clientId}/${this.machineId}/cmd/open`;
     const payload = JSON.stringify({ box });
     return this.publish(topic, payload);
