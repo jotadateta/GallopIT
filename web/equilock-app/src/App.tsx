@@ -39,6 +39,7 @@ interface BoxItem {
   hora: number;
   minuto: number;
   ativo: boolean;
+  doseFalhada?: string; // "AAAA-MM-DD HH:MM" da dose não dada
 }
 
 // Log Message Item Interface
@@ -110,6 +111,9 @@ const StallDoor = ({ open, className = '' }: { open: boolean; className?: string
 );
 
 const ROMAN = ['I', 'II', 'III', 'IV', 'V', 'VI', 'VII', 'VIII'];
+
+// "2026-12-30 08:00" -> "30/12 às 08:00"
+const formatDoseFalhada = (s: string) => `${s.slice(8, 10)}/${s.slice(5, 7)} às ${s.slice(11)}`;
 
 const greeting = () => {
   const h = new Date().getHours();
@@ -240,6 +244,7 @@ export default function App() {
                 ...box,
                 status: tel.status === 'ABERTA' ? 'ABERTA' : 'ARMADA',
                 rele_ativo: isPulse,
+                doseFalhada: tel.dose_falhada || '',
                 agendaHora: horaFormatted,
                 hora: h,
                 minuto: m,
@@ -472,6 +477,8 @@ export default function App() {
     setTempMachineId(machineId);
     setShowSettingsModal(true);
   };
+
+  const dosesFalhadas = boxes.filter((b) => b.doseFalhada);
 
   // Estado combinado: ligação ao broker + presença do armário
   const connection = !isOnline
@@ -717,6 +724,23 @@ export default function App() {
                 ? 'A ligar ao servidor. Os comandos ficam disponíveis assim que a ligação estiver ativa.'
                 : 'Sem ligação ao servidor. Os comandos estão desativados até a ligação voltar.'}
             </p>
+          </div>
+        )}
+
+        {dosesFalhadas.length > 0 && (
+          <div className="flex items-start gap-3 p-4 rounded-2xl border border-danger bg-surface/70 text-sm text-ink-2" role="alert">
+            <AlertCircle className="w-5 h-5 shrink-0 text-danger" aria-hidden="true" />
+            <div>
+              <p className="font-semibold text-danger">Há doses que não foram dadas</p>
+              <ul className="mt-1">
+                {dosesFalhadas.map((b) => (
+                  <li key={b.id}>
+                    Nível {b.id}: {formatDoseFalhada(b.doseFalhada!)}
+                  </li>
+                ))}
+              </ul>
+              <p className="mt-1">O armário esteve parado a essa hora. O aviso sai quando abrires ou armares o nível.</p>
+            </div>
           </div>
         )}
 

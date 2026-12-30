@@ -85,6 +85,7 @@ export interface Esp32BoxTelemetry {
   ativo: boolean;
   rele_ativo: boolean;
   status: BoxLogicalStatus;
+  dose_falhada?: string; // "AAAA-MM-DD HH:MM" da dose não dada; vazio se não houver
 }
 
 export interface Esp32FullStatePayload {
