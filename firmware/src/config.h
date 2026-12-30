@@ -35,9 +35,22 @@ const unsigned long PRE_WARNING_MS = 5000;       // 5 segundos de aviso prévio 
 const char* DEFAULT_MQTT_SERVER = "broker.emqx.io";
 const int DEFAULT_MQTT_PORT = 1883;
 
-// --- Servidor NTP para Agendamento Autónomo ---
+// --- Relógio (NTP) ---
 const char* NTP_SERVER = "pool.ntp.org";
-const long GMT_OFFSET_SEC = 0;          // Ajustar conforme o fuso horário (ex: Lisboa GMT 0)
-const int DAYLIGHT_OFFSET_SEC = 3600;   // Hora de Verão (+1h)
+// Portugal continental, com mudança de hora automática. Provisório: a decisão do
+// projeto é a app passar a enviar o fuso.
+const char* FUSO_HORARIO = "WET0WEST,M3.5.0/1,M10.5.0";
+
+// --- Funcionamento contínuo (falhas de luz e de internet) ---
+const int ATRASO_MAX_DOSE_MIN = 60;                 // Dose falhada: dá até 1 h depois, senão só avisa
+const int TOLERANCIA_AGENDA_MIN = 2;                // Até aqui a dose conta como dada à hora
+const unsigned long PAUSA_ENTRE_TRINCOS_MS = 1000;  // Nunca há dois trincos ligados ao mesmo tempo
+const unsigned long WIFI_RETENTAR_MS = 30000;       // Nova tentativa de Wi-Fi
+const unsigned long WIFI_RETENTAR_AP_MS = 60000;    // Idem, com o portal de setup aberto
+const unsigned long WIFI_RETENTAR_AP_USO_MS = 300000; // Idem, com alguém ligado ao portal
+const unsigned long WIFI_ABRIR_PORTAL_MS = 300000;  // Sem Wi-Fi há 5 min: abre também o portal
+const unsigned long MQTT_RETENTAR_MIN_MS = 5000;
+const unsigned long MQTT_RETENTAR_MAX_MS = 60000;
+const int WATCHDOG_S = 60;                          // Reinicia sozinho se o programa bloquear
 
 #endif // CONFIG_H

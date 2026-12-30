@@ -6,7 +6,7 @@ GallopIT é um dispensador automático de feno para boxes de cavalos. O armário
 
 | Pasta | O quê | Stack |
 | --- | --- | --- |
-| `firmware/` | Firmware do armário | ESP32, PlatformIO, Arduino, PubSubClient, ArduinoJson 6 |
+| `firmware/` | Firmware do armário | ESP32, PlatformIO, Arduino, PubSubClient, ArduinoJson 7 |
 | `web/equilock-app/` | Painel web (controlo, sequência, agenda, auditoria, utilizadores) | React 19, Vite 6, Tailwind 4, mqtt.js, Supabase |
 | `Python-Tester/` | Tester MQTT interativo para validar hardware | Python, paho-mqtt |
 | `docs/` | Protocolo MQTT, design system, capturas da UI, tarefas de hardware | |
