@@ -8,7 +8,7 @@ export const SUPOSTOS = {
   folha: { comp: 2000, larg: 1050 },
   barra: 3000,            // comprimento comercial do perfil 2020
   serra: 3,
-  correnteTrinco: 1,      // A, por medir
+  correnteTrinco: 2,      // A a 12 V (MK-202, bobina de 6 ohms, valor de vendedores). Por confirmar no trinco montado
 };
 
 export const LIMITES = {
@@ -174,7 +174,8 @@ export function calcular(pedido, ajustes = {}) {
     diodos: N,
     condutores: N + 1,
     fonte12V: [3, 5, 8, 10].find(a => a >= minimo) ?? Math.ceil(minimo),
-    regra: 'Abre um trinco de cada vez, de baixo para cima',
+    regra: 'Abre um trinco de cada vez, de baixo para cima'
+      + (N > 1 ? `. A fonte não chega para abrir todos ao mesmo tempo (${N * s.correnteTrinco} A só nos trincos)` : ''),
   };
   return {
     ok: erros.length === 0, erros, avisos, notas,
