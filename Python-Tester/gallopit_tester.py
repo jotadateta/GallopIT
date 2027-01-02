@@ -90,11 +90,10 @@ def send_mqtt(client, topic, payload, retain=False):
 def print_menu():
     print(f"\n{BOLD}{CYAN}==================== MENU DE COMANDOS GALLOPIT ===================={RESET}")
     print(f" {BOLD}1.{RESET} Enviar Setup Seguro (Provisionar MAC: {YELLOW}{last_discovered_mac}{RESET})")
-    print(f" {BOLD}2.{RESET} Abrir {GREEN}Box 1{RESET} (GPIO 18 - 4s + Marca ABERTA)")
-    print(f" {BOLD}3.{RESET} Abrir {GREEN}Box 2{RESET} (GPIO 19 - 4s + Marca ABERTA)")
-    print(f" {BOLD}4.{RESET} Abrir {GREEN}Box 3{RESET} (GPIO 21 - 4s + Marca ABERTA)")
-    print(f" {BOLD}5.{RESET} Abrir {GREEN}Box 4{RESET} (GPIO 22 - 4s + Marca ABERTA)")
-    print(f" {BOLD}6.{RESET} Abrir {GREEN}TODAS as Boxes{RESET} (all - 4s)")
+    print(f" {BOLD}2.{RESET} Abrir {GREEN}Box 1{RESET} (GPIO 17 - 4s + Marca ABERTA)")
+    print(f" {BOLD}3.{RESET} Abrir {GREEN}Box 2{RESET} (GPIO 5 - 4s + Marca ABERTA)")
+    print(f" {BOLD}4.{RESET} Abrir {GREEN}Box 3{RESET} (GPIO 18 - 4s + Marca ABERTA)")
+    print(f" {BOLD}5.{RESET} Abrir {GREEN}Box 4{RESET} (GPIO 19 - 4s + Marca ABERTA)")
     print(f" {BOLD}7.{RESET} {YELLOW}Armar Box / Prateleira{RESET} (Marca como ARMADA/FECHADA)")
     print(f" {BOLD}8.{RESET} {CYAN}Verificar Conexão (PING / Heartbeat){RESET}")
     print(f" {BOLD}9.{RESET} Pedir Estado Atual da Máquina (status_get)")
@@ -156,10 +155,6 @@ def main():
             box_num = int(opcao) - 1
             cmd_topic = f"gallopit/{active_client_id}/{active_machine_id}/cmd/open"
             send_mqtt(client, cmd_topic, {"box": box_num})
-
-        elif opcao == "6":
-            cmd_topic = f"gallopit/{active_client_id}/{active_machine_id}/cmd/open"
-            send_mqtt(client, cmd_topic, {"box": "all"})
 
         elif opcao == "7":
             target = input("Número da Box para Armar (1..4 ou 'all') [all]: ").strip() or "all"

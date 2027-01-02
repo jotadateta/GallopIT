@@ -12,7 +12,6 @@
 #include <Preferences.h>
 #include <time.h>
 #include "soc/soc.h"
-#include "soc/rtc_cntl_reg.h"
 #include "config.h"
 
 // Definição dos estados elétricos dos relés (Active LOW vs Active HIGH)
@@ -533,10 +532,9 @@ void mqttCallback(char* topic, byte* payload, unsigned int length) {
     String boxPrefix = String(SYSTEM_PREFIX) + "/" + clientId + "/" + machineId + "/box/";
     if (topicStr.startsWith(boxPrefix)) {
         String subPath = topicStr.substring(boxPrefix.length());
-        if (subPath == "all/open") {
-            for (int b = 0; b < 4; b++) triggerBoxOpen(b, "APP_DIRECT_ALL");
-            return;
-        } else if (subPath == "all/arm") {
+        // "all/open" foi retirado de propósito: abrir todos os trincos ao mesmo tempo
+        // dá pico de corrente e larga níveis de cima com os de baixo fechados.
+        if (subPath == "all/arm") {
             armBox(-1, "APP_DIRECT_ARM_ALL");
             return;
         } else if (subPath.length() >= 6) {
@@ -572,9 +570,8 @@ void mqttCallback(char* topic, byte* payload, unsigned int length) {
         if (!error && doc["box"].is<int>()) {
             int b = doc["box"].as<int>() - 1;
             triggerBoxOpen(b, "MANUAL");
-        } else if (!error && doc["box"].is<const char*>() && String(doc["box"].as<const char*>()) == "all") {
-            for (int b = 0; b < 4; b++) triggerBoxOpen(b, "MANUAL_ALL");
         }
+        // {"box":"all"} é ignorado em cmd/open (ver nota em box/all/open).
     } else if (topicStr.endsWith("/cmd/arm")) {
         if (!error && doc["box"].is<int>()) {
             int b = doc["box"].as<int>() - 1;
@@ -668,8 +665,6 @@ void processAgendaLogic() {
 }
 
 void setup() {
-    WRITE_PERI_REG(RTC_CNTL_BROWN_OUT_REG, 0);
-
     Serial.begin(115200);
     delay(100);
     Serial.println(F("\n=============================================="));

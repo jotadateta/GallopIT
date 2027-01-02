@@ -10,9 +10,9 @@ Referência dos tópicos tal como o firmware atual (`firmware/src/main.cpp`) os 
 
 | Tópico | Payload | Efeito |
 | --- | --- | --- |
-| `{base}/cmd/open` | `{"box": N}` ou `{"box": "all"}` | Pulso de 4 s no trinco do nível N e marca `ABERTA`. |
+| `{base}/cmd/open` | `{"box": N}` (`"all"` é ignorado) | Pulso de 4 s no trinco do nível N e marca `ABERTA`. |
 | `{base}/cmd/arm` | `{"box": N}` ou `{"box": "all"}` | Marca o nível como `ARMADA` (prateleira recarregada e fechada). |
-| `{base}/box/N/open`, `{base}/box/all/open` | qualquer | Igual a `cmd/open`. |
+| `{base}/box/N/open` | qualquer | Igual a `cmd/open`. Não existe `box/all/open`: os níveis abrem um a um. |
 | `{base}/box/N/arm`, `{base}/box/all/arm` | qualquer | Igual a `cmd/arm`. |
 | `{base}/box/N/schedule` | `"HH:MM"` ou `"OFF"` | Hora diária do nível N. |
 | `{base}/cmd/schedule` | `{"box": N, "hora": H, "minuto": M, "ativo": true}` | Igual, em JSON. |
