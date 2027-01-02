@@ -13,10 +13,11 @@ const srv = createServer(async (q, r) => {
 }).listen(0);
 const P = '#142C40', N = '#F4F2ED';
 const R = {
-  hero: { w: 1200, h: 1500, az: .62, el: .1, sombraChao: .45, armarios: [{ pedido: {}, estados: [[1, 1]] }], olhar: { folga: 1.04, largura: 1.05, alvoY: .76 } },
-  frente: { w: 1200, h: 1500, az: .55, el: .14, fundo: N, armarios: [{ pedido: {} }], olhar: { folga: 1.12 } },
+  hero: { w: 1200, h: 1500, az: .62, el: .1, sombraChao: .45, armarios: [{ pedido: {}, opcoes: { camara: true, acessorios: true }, estados: [[1, 1]] }], olhar: { folga: 1.1, largura: 1.05, alvoY: .76 } },
+  frente: { w: 1200, h: 1500, az: .55, el: .14, fundo: N, armarios: [{ pedido: {}, opcoes: { acessorios: true } }], olhar: { folga: 1.12 } },
   carregar: { w: 1200, h: 1500, az: Math.PI - .5, el: .2, fundo: N, armarios: [{ pedido: {} }], olhar: { folga: 1.12 } },
   corte: { w: 1200, h: 1500, az: 1.15, el: .1, sombraChao: .45, fundo: P, armarios: [{ pedido: {}, opcoes: { semLateral: true }, estados: [[1, 1], [1, .5]] }], olhar: { folga: 1.14, largura: 1.3 } },
+  topo: { w: 2000, h: 1000, az: .72, el: .16, fundo: '#1E3B54', armarios: [{ pedido: {}, opcoes: { camara: true, acessorios: true } }], olhar: { altura: .62, alvoY: 1.5, folga: .85, largura: .5 } },
   trinco: { w: 1500, h: 1000, az: Math.PI - .55, el: .28, fundo: N, armarios: [{ pedido: {}, opcoes: { feno: 0, semLateral: true } }], olhar: { altura: .5, alvoY: 1.2, folga: 1, largura: .5 } },
   tamanhos: { w: 2000, h: 1150, az: .42, el: .1, fundo: N, armarios: [
     { pedido: { niveis: 2, largura: 500, profundidade: 400 }, x: -1 }, { pedido: {}, x: 0 }, { pedido: { niveis: 5, largura: 740 }, x: 1.1 }], olhar: { largura: 3.6, folga: 1.12, alvoY: .88 } },

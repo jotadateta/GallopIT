@@ -69,7 +69,45 @@ function geometriaPalha() { // folha de feno, curva e fina
   return g;
 }
 
-export function criarArmario(r, { semLateral = false, feno = 1, logo = null, densidade = 1 } = {}) {
+// Cores propostas para a luz de estado da V1.0.
+export const LUZ = { cheio: '#35c46a', meio: '#ffb020', largar: '#2f8cff' };
+
+// Novidades da V1.0. Posições e medidas provisórias, até o modelo 3D da V1.0 estar fechado.
+function novidades(g, L, P, H, { semLateral, acessorios }) {
+  const M = materiais(), luz = new THREE.MeshBasicMaterial({ color: LUZ.cheio, toneMapped: false });
+  const p = (o, x, y, z, pai = g) => { o.position.set(x, y, z); o.castShadow = true; pai.add(o); return o; };
+  const caixa = (x, y, z, m, raio = 2) => new THREE.Mesh(new RoundedBoxGeometry(x, y, z, 3, raio), m);
+  const zc = H - 210;
+  for (const s of semLateral ? [-1] : [-1, 1]) {
+    const calha = p(perfil(P - 60), s * (L / 2 + 20), -P / 2 + 30, zc); calha.rotation.x = -Math.PI / 2;
+    for (const k of [-1, 0, 1]) {
+      const y = k * (P / 2 - 75), x = s * (L / 2 + 30);
+      p(caixa(6, 26, 58, M.preto), x + s * 3, y, zc - 12);
+      const c = new THREE.CatmullRomCurve3([[0, 0, -8], [26, 0, -14], [54, 0, -10], [66, 0, 8], [68, 0, 30]].map(([a, b, d]) => new THREE.Vector3(x + s * a, y + b, zc + d)));
+      p(new THREE.Mesh(new THREE.TubeGeometry(c, 24, 5, 10), M.preto), 0, 0, 0);
+      p(new THREE.Mesh(new THREE.SphereGeometry(8, 16, 12), M.preto), x + s * 68, y, zc + 32);
+    }
+    if (acessorios && s === 1) { // uma guia enrolada, para se perceber a escala e o uso
+      const corda = new THREE.MeshStandardMaterial({ color: '#31587a', roughness: .9 });
+      for (let i = 0; i < 6; i++) {
+        const a = 62 + i * 3.5, h = 150 + i * 7, pts = Array.from({ length: 24 }, (_, j) => { const t = j / 24 * 2 * Math.PI; return new THREE.Vector3(L / 2 + 50 + i * 4, -P / 2 + 75 + Math.sin(t) * a, zc - 6 - h + Math.cos(t) * h); });
+        p(new THREE.Mesh(new THREE.TubeGeometry(new THREE.CatmullRomCurve3(pts, true), 60, 5, 8, true), corda), 0, 0, 0);
+      }
+    }
+  }
+  for (const y of [-P / 2 - 13, P / 2 + 3]) p(new THREE.Mesh(new THREE.BoxGeometry(L - 30, 6, 9), luz), 0, y, H - 8).castShadow = false;
+  const sup = new THREE.Group(); sup.position.set(L / 2 - 42, -P / 2 + 38, H + 12); g.add(sup);
+  p(caixa(70, 70, 6, M.preto), 0, 0, 3, sup); p(caixa(22, 22, 46, M.preto, 4), 0, 0, 26, sup);
+  const ficha = p(new THREE.Mesh(new THREE.CylinderGeometry(8, 8, 14, 20), M.cobre), 0, 0, 55, sup); ficha.rotation.x = Math.PI / 2;
+  const camara = new THREE.Group(); camara.position.set(0, -16, 76); camara.rotation.x = .32; sup.add(camara);
+  p(caixa(56, 112, 54, M.branco, 12), 0, 0, 0, camara);
+  const lente = p(new THREE.Mesh(new THREE.CylinderGeometry(21, 21, 6, 32), M.preto), 0, -57, 0, camara);
+  const vidro = p(new THREE.Mesh(new THREE.CylinderGeometry(9, 9, 2, 24), M.inox), 0, -61, 0, camara); lente.castShadow = vidro.castShadow = false;
+  camara.visible = false;
+  return { luz: estado => luz.color.set(LUZ[estado]), camara: v => { camara.visible = v; } };
+}
+
+export function criarArmario(r, { semLateral = false, feno = 1, logo = null, densidade = 1, camara = false, luz = 'cheio', acessorios = false } = {}) {
   const M = materiais(), { largura: L, profundidade: P, altura: H, niveis: N, passo, eixos, prateleira } = r.medidas;
   const g = new THREE.Group(), raiz = new THREE.Group();
   raiz.add(g); g.rotation.x = -Math.PI / 2; raiz.scale.setScalar(.001); raiz.position.y = .062; // altura dos rodízios
@@ -134,6 +172,8 @@ export function criarArmario(r, { semLateral = false, feno = 1, logo = null, den
   const cx = new THREE.Mesh(new RoundedBoxGeometry(80, 175, 130, 4, 6), M.caixa); por(cx, -L / 2 + 62, P / 2 - 115, 88); cx.castShadow = true;
   por(new THREE.Mesh(new THREE.BoxGeometry(3, 26, 5), M.led), -L / 2 + 103, P / 2 - 75, 125);
 
+  const v1 = novidades(g, L, P, H, { semLateral, acessorios }); v1.camara(camara); v1.luz(luz);
+
   // Prateleiras: a de baixo para na rampa, as outras encostam à de baixo.
   const braco = prateleira.prof - 12, angulos = [];
   for (let i = 0, a = 63 * Math.PI / 180; i < N; i++) { if (i) a = Math.min(87 * Math.PI / 180, a + Math.asin(Math.min(1, passo * Math.cos(a) / braco)) - .03); angulos.push(a); }
@@ -196,7 +236,7 @@ export function criarArmario(r, { semLateral = false, feno = 1, logo = null, den
   }
   niveis.forEach((_, k) => estado(k, 0, 0));
   const limpar = () => raiz.traverse(x => { if (x.isMesh) { x.geometry.dispose(); if (x.isInstancedMesh) x.dispose(); for (const m of [x.material].flat()) if (!Object.values(M).includes(m)) { m.map?.dispose(); m.dispose(); } } });
-  return { objeto: raiz, estado, partes, niveis, limpar, altura: (H + 62) / 1000 };
+  return { objeto: raiz, estado, v1, partes, niveis, limpar, altura: (H + 62 + 110) / 1000 };
 }
 
 export function carregarLogo(url) {

@@ -9,9 +9,40 @@ if (svg) {
     const n = +entrada.value, alt = 54, folga = 10, y0 = 200 - (n * alt + (n - 1) * folga) / 2; saida.textContent = n;
     let s = `<path d="M130 200H210" stroke="#142C40" stroke-width="3" stroke-dasharray="2 8" stroke-linecap="round"/>`;
     for (let i = 0; i < n; i++) { const y = y0 + i * (alt + folga) + alt / 2; s += `<path d="M350 200H${400}V${y}H460" fill="none" stroke="#D88A35" stroke-width="3" stroke-linejoin="round"/>` + caixa(460, y - alt / 2, 170, alt, `Trinco ${n - i}`, '', '#F4F2ED', '#142C40'); }
+    s += `<path d="M280 240V300" stroke="#D88A35" stroke-width="3"/>` + caixa(210, 300, 140, 60, 'Luz', '', '#F4F2ED', '#142C40');
     svg.innerHTML = s + caixa(10, 160, 120, 80, 'App', 'telemóvel') + caixa(210, 160, 140, 80, 'Controlador', 'no armário');
   };
   entrada.addEventListener('input', desenhar); desenhar();
+}
+
+// V1.0: cada novidade tem a sua vista do armário.
+const cv1 = document.getElementById('palco-v1');
+if (cv1) new IntersectionObserver((e, o) => { if (e.some(x => x.isIntersecting)) { o.disconnect(); versao1().catch(e => { console.error(e); cv1.replaceWith(Object.assign(new Image(), { src: '/img/frente.webp', alt: 'Armário GallopIT V1.0' })); }); } }, { rootMargin: '400px' }).observe(cv1);
+
+async function versao1() {
+  const { criarArmario, criarCena, carregarLogo } = await import('./armario3d.mjs');
+  const movel = innerWidth < 860, parado = matchMedia('(prefers-reduced-motion: reduce)').matches;
+  const s = criarCena(cv1, { sombra: movel ? 1024 : 2048 });
+  const m = criarArmario(calcular({}), { feno: .7, densidade: movel ? .45 : .8, camara: true, acessorios: true, logo: await carregarLogo('/img/GallopIT_horizontal_petroleo.svg') });
+  s.cena.add(m.objeto);
+  // [azimute, elevação, altura enquadrada, altura do alvo]
+  const vistas = { cabides: [.95, .12, 1, 1.2], luz: [.5, .16, 1.75, .82], controlador: [Math.PI - .4, .2, .6, .26], camara: [.45, .2, .66, 1.44] };
+  let v = [...vistas.cabides], alvo = vistas.cabides, pedida = false;
+  const pedir = () => { if (!pedida) { pedida = true; requestAnimationFrame(passo); } };
+  function passo() {
+    pedida = false; s.tamanho(); let falta = 0;
+    v = v.map((x, i) => { const d = alvo[i] - x; falta = Math.max(falta, Math.abs(d)); return parado || Math.abs(d) < .002 ? alvo[i] : x + d * .09; });
+    s.olhar(v[0], v[1], v[2], { alvoY: v[3], largura: Math.min(1, v[2]), folga: 1.1 }); s.desenhar();
+    if (falta > .002) pedir();
+  }
+  const aoAbrir = d => { if (d.open) { alvo = vistas[d.dataset.vista]; pedir(); } };
+  for (const d of document.querySelectorAll('.novidades details')) { d.addEventListener('toggle', () => aoAbrir(d)); aoAbrir(d); }
+  for (const b of document.querySelectorAll('.estados button')) b.addEventListener('click', () => {
+    for (const x of b.parentElement.children) x.setAttribute('aria-pressed', x === b);
+    if ('luz' in b.dataset) m.v1.luz(b.dataset.luz); else m.v1.camara(!!b.dataset.camara);
+    pedir();
+  });
+  new ResizeObserver(pedir).observe(cv1); pedir();
 }
 
 const canvas = document.getElementById('palco');

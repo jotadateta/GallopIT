@@ -8,7 +8,7 @@ export const SUPOSTOS = {
   folha: { comp: 2000, larg: 1050 },
   barra: 3000,            // comprimento comercial do perfil 2020
   serra: 3,
-  correnteTrinco: 2,      // A a 12 V (MK-202, bobina de 6 ohms, valor de vendedores). Por confirmar no trinco montado
+  correnteTrinco: 2,      // A a 12 V. Modelo MK-202 confirmado; a corrente é de vendedores (bobina de 6 ohms), por medir
 };
 
 export const LIMITES = {
@@ -177,7 +177,15 @@ export function calcular(pedido, ajustes = {}) {
     regra: 'Abre um trinco de cada vez, de baixo para cima'
       + (N > 1 ? `. A fonte não chega para abrir todos ao mesmo tempo (${N * s.correnteTrinco} A só nos trincos)` : ''),
   };
+  notas.push('V1.0 em projeto: cabides, luz, suporte da câmara e caixa do controlador ainda não têm medidas fechadas. Os cortes, furos e ferragens desta ficha são só da estrutura. Confirmar os furos dos painéis laterais antes de cortar');
+  notas.push('A fonte indicada conta só com os trincos. Falta somar a luz, o controlador e a câmara');
+  const camara = pedido.camara === true;
   return {
+    versao: '1.0',
+    novidades: [
+      ['Cabides nas laterais', 'Sempre'], ['Luz RGB de estado', 'Sempre'], ['Controlador novo, com a agenda guardada no armário', 'Sempre'],
+      ['Suporte da câmara com cabo de alimentação', 'Sempre'], ['Câmara', camara ? 'Pedida pelo cliente' : 'Não pedida'],
+    ],
     ok: erros.length === 0, erros, avisos, notas,
     medidas: { largura: L, profundidade: P, altura: H, niveis: N, passo, eixos, prateleira: prat },
     peso: {

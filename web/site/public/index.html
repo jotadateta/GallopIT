@@ -16,7 +16,7 @@
 <a class="salto" href="#conteudo">Saltar para o conteúdo</a>
 <header class="topo">
   <a href="/" aria-label="GallopIT, página inicial"><img src="/img/GallopIT_horizontal_branco.svg" alt="GallopIT" width="150" height="50"></a>
-  <nav aria-label="Principal"><a href="/#conceito">Conceito</a><a href="/#automacao">Automação</a><a href="/#renders">Renders</a><a class="botao" href="/calculadora/">Calculadora</a></nav>
+  <nav aria-label="Principal"><a href="/#v1">V1.0</a><a href="/#conceito">Conceito</a><a href="/#automacao">Automação</a><a href="/#renders">Renders</a><a class="botao" href="/calculadora/">Calculadora</a></nav>
 </header>
 <main id="conteudo">
 <section class="heroi escuro">
@@ -24,8 +24,25 @@
     <h1>Feno à hora certa, mesmo sem ninguém na cavalariça.</h1>
     <p class="largo suave">O GallopIT é um armário com prateleiras que abrem sozinhas. Carregas o feno de uma vez e cada refeição cai quando marcaste.</p>
     <a class="botao" href="/calculadora/">Montar o meu armário</a>
+    <p class="suave">Na imagem está a V1.0, ainda em projeto.</p>
   </div>
   <img src="/img/hero.webp" width="1200" height="1500" alt="Armário GallopIT em policarbonato e alumínio, com a primeira dose de feno já no chão, à frente da saída." fetchpriority="high">
+</section>
+
+<section class="seccao v1" id="v1">
+  <div class="texto">
+    <h2>A V1.0 faz mais do que dar feno</h2>
+    <p class="largo suave">É a versão que estamos a desenhar a partir do protótipo. As prateleiras funcionam da mesma forma e o armário ganha quatro coisas.</p>
+    <div class="novidades">
+      <details name="v1" data-vista="cabides" open><summary>Cabides nas laterais</summary><p>Cabeçadas, guias e escovas ficam à mão, no próprio armário.</p></details>
+      <details name="v1" data-vista="luz"><summary>Luz que se vê ao longe</summary><p>A cor diz-te como está o armário sem teres de chegar perto.</p>
+        <div class="estados" role="group" aria-label="Estado da luz"><button type="button" data-luz="cheio" aria-pressed="true">Cheio</button><button type="button" data-luz="meio" aria-pressed="false">A meio</button><button type="button" data-luz="largar" aria-pressed="false">Vai largar feno</button></div></details>
+      <details name="v1" data-vista="controlador"><summary>Controlador novo</summary><p>Vai guardar a agenda no próprio armário, para que uma falha de rede não pare uma refeição. Precisa de internet ou de dados móveis para funcionar com a app.</p></details>
+      <details name="v1" data-vista="camara"><summary>Lugar para uma câmara</summary><p>O suporte e o cabo de alimentação vão sempre montados num dos cantos. Se quiseres câmara, é só fixar e ligar.</p>
+        <div class="estados" role="group" aria-label="Câmara"><button type="button" data-camara="1" aria-pressed="true">Com câmara</button><button type="button" data-camara="" aria-pressed="false">Só o suporte</button></div></details>
+    </div>
+  </div>
+  <figure><canvas id="palco-v1" role="img" aria-label="Armário GallopIT V1.0 em 3D, com cabides nas laterais, luz no topo e câmara num canto."></canvas><figcaption>Ilustração do projeto. A V1.0 ainda não foi construída.</figcaption></figure>
 </section>
 
 <section class="conceito" id="conceito">
@@ -61,18 +78,20 @@
 
 <section class="seccao escuro" id="renders">
   <h2>Por dentro e por fora</h2>
+  <p class="largo suave" style="margin-top:18px">Renders da V1.0, feitos a partir do modelo 3D.</p>
   <div class="galeria">
     <figure class="g5"><img src="/img/frente.webp" width="1200" height="1500" loading="lazy" alt="Frente do armário, com a saída do feno em baixo."><figcaption>A frente, com a saída do feno em baixo</figcaption></figure>
     <figure class="g7"><img src="/img/corte.webp" width="1200" height="1500" loading="lazy" alt="Armário sem um painel lateral, com a segunda prateleira a abrir e o feno a descer."><figcaption>A segunda refeição a cair, sem o painel lateral</figcaption></figure>
     <figure class="g7"><img src="/img/trinco.webp" width="1500" height="1000" loading="lazy" alt="Prateleiras vazias com um trinco preto ao centro de cada uma."><figcaption>Um trinco por prateleira</figcaption></figure>
     <figure class="g5"><img src="/img/carregar.webp" width="1200" height="1500" loading="lazy" alt="Parte de trás do armário, aberta, com feno nas quatro prateleiras."><figcaption>A parte de trás, por onde se carrega</figcaption></figure>
+    <figure class="g12"><img src="/img/topo.webp" width="2000" height="1000" loading="lazy" alt="Topo do armário, com uma guia pendurada num cabide, a luz de estado e uma câmara no canto."><figcaption>Cabides, luz de estado e câmara no canto</figcaption></figure>
   </div>
 </section>
 
 <section class="seccao estado">
   <h2>Em que ponto está</h2>
-  <div><h3>Já existe</h3><ul><li>Protótipo montado, com quatro prateleiras</li><li>App para abrir à mão, em sequência ou por agenda</li><li>Modelo 3D que se adapta às medidas</li></ul></div>
-  <div><h3>A seguir</h3><ul><li>Ensaios de peso com feno verdadeiro</li><li>Luz de estado que se vê ao longe</li><li>Relógio próprio, para cumprir a agenda sem internet</li></ul></div>
+  <div><h3>V0.1, o protótipo que já existe</h3><ul><li>Armário montado, com quatro prateleiras</li><li>App para abrir à mão, em sequência ou por agenda</li><li>A agenda pode falhar quando falta a internet</li></ul></div>
+  <div><h3>V1.0, em projeto</h3><ul><li>Cabides, luz de estado e lugar para câmara</li><li>Controlador com a agenda guardada no armário</li><li>Ensaios de peso com feno verdadeiro antes de vender</li></ul></div>
 </section>
 
 <section class="seccao escuro fecho">

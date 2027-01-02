@@ -7,9 +7,10 @@ const reduzir = matchMedia('(prefers-reduced-motion: reduce)').matches;
 const q = new URLSearchParams(location.search);
 for (const k of campos) if (q.has(k) && Number.isFinite(+q.get(k))) $(k).value = q.get(k);
 if (q.has('niveis')) { const r = form.querySelector(`[name=niveis][value="${CSS.escape(q.get('niveis'))}"]`); if (r) r.checked = true; }
+if (q.get('camara') === '1') $('camara').checked = true;
 let passoPedido = +$('passo').value, atual = null, pedido = null;
 
-function ler() { return { niveis: +form.niveis.value, fenoPorNivel: +$('feno').value, largura: +$('largura').value, profundidade: +$('profundidade').value }; }
+function ler() { return { niveis: +form.niveis.value, fenoPorNivel: +$('feno').value, largura: +$('largura').value, profundidade: +$('profundidade').value, camara: $('camara').checked }; }
 function atualizar() {
   const base = ler(), preciso = passoMinimo(base.largura, base.profundidade, base.fenoPorNivel);
   const passo = Math.min(LIMITES.passo[1], Math.max(passoPedido, preciso));
@@ -23,11 +24,11 @@ function atualizar() {
     $('r-altura').textContent = cm(r.medidas.altura + 62); $('r-total').textContent = `${n1(r.peso.total)} kg`; $('r-limite').textContent = `${n1(r.peso.maximoEspalhado)} kg`; $('r-trincos').textContent = r.automacao.trincos;
     atual = r; vista?.mudar(r);
   } else for (const i of ['altura', 'total', 'limite', 'trincos']) $(`r-${i}`).textContent = '–';
-  const u = new URLSearchParams({ niveis: base.niveis, feno: base.fenoPorNivel, largura: base.largura, profundidade: base.profundidade, passo: passoPedido });
+  const u = new URLSearchParams({ niveis: base.niveis, feno: base.fenoPorNivel, largura: base.largura, profundidade: base.profundidade, passo: passoPedido, ...(base.camara ? { camara: 1 } : {}) });
   history.replaceState(null, '', `?${u}`);
 }
 let vista = null;
-form.addEventListener('input', e => { if (e.target.id === 'passo') passoPedido = +e.target.value; if (campos.includes(e.target.id) || e.target.name === 'niveis') atualizar(); });
+form.addEventListener('input', e => { if (e.target.id === 'passo') passoPedido = +e.target.value; if (campos.includes(e.target.id) || e.target.name === 'niveis' || e.target.id === 'camara') atualizar(); });
 atualizar();
 
 form.addEventListener('submit', async e => {
@@ -65,9 +66,9 @@ form.addEventListener('submit', async e => {
     const construir = r => {
       if (m) { s.cena.remove(m.objeto); m.limpar(); }
       const cheio = r.peso.cabePorVolume ? (+$('feno').value) / r.peso.cabePorVolume : .8;
-      m = criarArmario(r, { logo, densidade: movel ? .45 : .8, feno: Math.min(1, cheio) }); s.cena.add(m.objeto); abertas = 0; anima = null; botoes(); pedir();
+      m = criarArmario(r, { logo, camara: $('camara').checked, densidade: movel ? .45 : .8, feno: Math.min(1, cheio) }); s.cena.add(m.objeto); abertas = 0; anima = null; botoes(); pedir();
     };
-    vista = { mudar: r => { const c = JSON.stringify([r.medidas, $('feno').value]); if (c !== chave) { chave = c; construir(r); } } };
+    vista = { mudar: r => { m?.v1.camara($('camara').checked); pedir(); const c = JSON.stringify([r.medidas, $('feno').value]); if (c !== chave) { chave = c; construir(r); } } };
     vista.mudar(atual);
     $('abrir').addEventListener('click', () => {
       if (abertas >= atual.medidas.niveis) { for (let k = 0; k < abertas; k++) m.estado(k, 0, 0); abertas = 0; botoes(); return pedir(); }

@@ -29,6 +29,7 @@ export function lerPedido(c) {
   if (!Number.isInteger(quantidade) || quantidade < 1 || quantidade > 200) erros.quantidade = 'Escolhe entre 1 e 200 armários.';
   const a = c.armario ?? {}, pedido = {};
   for (const k of ['largura', 'profundidade', 'niveis', 'fenoPorNivel', 'passo']) if (a[k] != null) pedido[k] = Number(a[k]);
+  if (a.camara === true) pedido.camara = true;
   const r = calcular(pedido);
   if (!r.ok) erros.armario = r.erros.join(' ');
   return { erros, contacto, quantidade, pedido, r };
@@ -49,7 +50,7 @@ async function receber(req, env) {
   const { largura, profundidade, altura, niveis } = r.medidas;
   await env.PROJETOS.put(chave, JSON.stringify({ referencia, data: agora.toISOString(), contacto, quantidade, pedido, projeto: r }), {
     expirationTtl: UM_ANO,
-    metadata: { referencia, data: agora.toISOString(), nome: contacto.nome.slice(0, 60), quantidade, resumo: `${largura} × ${profundidade} × ${altura} mm, ${niveis} níveis` },
+    metadata: { referencia, data: agora.toISOString(), nome: contacto.nome.slice(0, 60), quantidade, resumo: `${largura} × ${profundidade} × ${altura} mm, ${niveis} níveis${pedido.camara ? ', com câmara' : ''}` },
   });
   return json({ referencia }, 201);
 }
