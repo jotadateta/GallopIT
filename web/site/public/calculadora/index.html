@@ -25,14 +25,14 @@
       <div class="escolha" id="niveis"><label><input type="radio" name="niveis" value="1">1</label><label><input type="radio" name="niveis" value="2">2</label><label><input type="radio" name="niveis" value="3">3</label><label><input type="radio" name="niveis" value="4" checked>4</label><label><input type="radio" name="niveis" value="5">5</label><label><input type="radio" name="niveis" value="6">6</label></div>
     </fieldset>
     <div class="campo"><div class="linha"><label for="feno">Feno por refeição</label><output id="o-feno" for="feno"></output></div><input type="range" id="feno" min="0.5" max="3.5" step="0.1" value="1.5" aria-describedby="a-feno"><small id="a-feno"></small></div>
-    <div class="campo"><div class="linha"><label for="largura">Largura</label><output id="o-largura" for="largura"></output></div><input type="range" id="largura" min="460" max="760" step="10" value="640" aria-describedby="a-largura"><small id="a-largura">Sem contar com os cabides das laterais.</small></div>
+    <div class="campo"><div class="linha"><label for="largura">Largura</label><output id="o-largura" for="largura"></output></div><input type="range" id="largura" min="460" max="760" step="10" value="640" aria-describedby="a-largura"><small id="a-largura"></small></div>
     <div class="campo"><div class="linha"><label for="profundidade">Profundidade</label><output id="o-profundidade" for="profundidade"></output></div><input type="range" id="profundidade" min="350" max="590" step="10" value="490"></div>
     <div class="campo"><div class="linha"><label for="passo">Espaço entre prateleiras</label><output id="o-passo" for="passo"></output></div><input type="range" id="passo" min="150" max="400" step="10" value="250" aria-describedby="a-passo"><small id="a-passo">Sobe sozinho se o feno precisar de mais espaço.</small></div>
     <fieldset class="grupo"><legend>Câmara</legend>
       <label class="opcao"><input type="checkbox" id="camara" aria-describedby="a-camara">Quero uma câmara no armário</label>
-      <small id="a-camara">O suporte e o cabo de alimentação vão sempre montados, por isso também a podes juntar mais tarde.</small>
+      <small id="a-camara">O suporte e o cabo de alimentação vão sempre montados, por isso também a podes juntar mais tarde. <span id="a-altura"></span></small>
     </fieldset>
-    <div class="incluido"><h2>Incluído na V1.0</h2><p>Cabides nas laterais, luz de estado e controlador com a agenda guardada no armário. Precisa de internet ou de dados móveis. Esta versão está em projeto e o desenho final pode mudar.</p></div>
+    <div class="incluido"><h2>Incluído na V1.0</h2><p>Cabides nas laterais, barra para a manta quando a altura o permite, luz de estado e controlador com a agenda guardada no armário. O armário fica preso à boxe. Precisa de internet ou de dados móveis. Esta versão está em projeto e o desenho final pode mudar.</p></div>
     <div class="aviso" id="aviso" role="status"></div>
 
     <section class="pedido" id="pedido">

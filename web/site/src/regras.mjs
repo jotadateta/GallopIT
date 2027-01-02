@@ -128,24 +128,37 @@ export function calcular(pedido, ajustes = {}) {
     ...p('Travessa de largura', L - 40, 7),
     ...p('Montante dos trincos', H - 380, 1),
   ];
-  // Furos Ø4,5 no eixo dos perfis: [ao comprimento, à largura], medidos do canto da placa.
+  // V1.0: calhas de acessórios, luz e câmara. Proposta do modelo 3D da V1.0, só verificada a 640 x 490.
+  const v1 = {
+    calha: P - 6, zCalha: H - 140, cabides: P >= 450 ? 3 : 2, manta: H > 1250 ? { z: 880, tubo: P - 102 } : null,
+    luzTras: { comp: L - 50, z: H - 10 }, luzLado: { comp: P - 6, z: H - 58 },
+    caixa: { larg: 278, alt: 188, prof: 130 },
+  };
+  perfis.push(...p('Apoio da caixa elétrica', L - 40, 2));
+  // Furos no eixo dos perfis: [ao comprimento, à largura, diâmetro], medidos do canto da placa. Sem diâmetro: Ø4,5, parafuso M4.
   const entre = (a, b, n) => Array.from({ length: n }, (_, i) => n === 1 ? (a + b) / 2 : a + (b - a) * i / (n - 1));
   const filas = h => Math.ceil(h / 580) + 1;
   const colunas = Math.ceil(L / 330) + 1;
   const meios = Math.ceil(P / 330) - 1;
   const compRampa = 524 + (P - 490) / COS30, hf = H - SAIDA;
+  // Um parafuso do painel que calhe em cima de uma calha desce para baixo dela.
+  const calhas = [v1.zCalha, ...(v1.manta ? [v1.manta.z] : [])];
+  const livre = z => { const c = calhas.find(c => Math.abs(z - c) < 35); return c ? c - 35 : z; };
   const furosLateral = [ // comprimento a contar de baixo, largura a contar da frente
-    ...entre(30, H - 20, filas(H - 20)).flatMap(z => [[z, 20], [z, P]]),
+    ...entre(30, H - 20, filas(H - 20)).map(livre).flatMap(z => [[z, 20], [z, P]]),
     ...entre(20, P, meios + 2).slice(1, -1).flatMap(y => [[10, y], [H - 10, y]]),
   ];
   const furosFrontal = entre(40, hf - 50, filas(hf - 90)).flatMap(z => [[z, 10], [z, L - 10]]);
   const furosTeto = [[40, 10], [40, L - 10], [P - 30, 10], [P - 30, L - 10],
     ...entre(10, L - 10, colunas).slice(1, -1).flatMap(x => [[20, x], [P, x]])];
+  const furosCalha = z => [z - 10, z + 10].flatMap(a => [[a, 20, 8.2], [a, P, 8.2]]);
+  const furosDir = [...furosLateral, ...calhas.flatMap(furosCalha)], furosEsq = [...furosLateral, ...furosCalha(v1.zCalha)];
+  furosTeto.push([P - 61, 10, 5.5], [P, 40, 5.5], [P, 93, 5.5], [20, L / 2 - 200, 5.5], [20, L / 2 + 200, 5.5]); // câmara e cantoneiras
   const furosRampa = entre(69, L - 111, colunas).flatMap(x => [[159, x], [compRampa - 38, x]]);
   const q = (nome, comp, larg, furos, n = 1) => Array.from({ length: n }, () => ({ nome, comp: r1(comp), larg: r1(larg), furos: furos.map(f => f.map(r1)) }));
-  const placas10 = [...q('Painel lateral', H, P + 10, furosLateral, 2), ...q('Painel frontal', hf, L, furosFrontal)];
+  const placas10 = [...q('Painel lateral direito', H, P + 10, furosDir), ...q('Painel lateral esquerdo', H, P + 10, furosEsq), ...q('Painel frontal', hf, L, furosFrontal)];
   const placas12 = [...q('Prateleira', prat.larg, prat.prof, [], N), ...q('Rampa', compRampa, L - 42, furosRampa), ...q('Teto', P + 10, L, furosTeto)];
-  const parafPainel = [...placas10, ...placas12].reduce((n, x) => n + x.furos.length, 0);
+  const parafPainel = [...placas10, ...placas12].reduce((n, x) => n + x.furos.filter(f => !f[2]).length, 0);
   const ferragens = {
     'Trinco MK-202 com gancho': N,
     'Varão inox Ø5': { quantidade: N, comp: L - 20 },
@@ -177,17 +190,33 @@ export function calcular(pedido, ajustes = {}) {
     regra: 'Abre um trinco de cada vez, de baixo para cima'
       + (N > 1 ? `. A fonte não chega para abrir todos ao mesmo tempo (${N * s.correnteTrinco} A só nos trincos)` : ''),
   };
-  notas.push('V1.0 em projeto: cabides, luz, suporte da câmara e caixa do controlador ainda não têm medidas fechadas. Os cortes, furos e ferragens desta ficha são só da estrutura. Confirmar os furos dos painéis laterais antes de cortar');
+  notas.push('Prender sempre o armário à boxe com as 2 cantoneiras do topo. Solto, tomba com cerca de 4 kg a puxar por um cabide');
+  notas.push('V1.0 por construir: cabides, luz e suporte da câmara são uma proposta do modelo 3D. Nenhum cabide foi ensaiado');
+  if (L !== 640 || P !== 490) notas.push('As peças da V1.0 só foram verificadas no modelo com 640 x 490 mm. Confirmar nesta medida antes de cortar');
+  if (P < 490) {
+    notas.push('A caixa elétrica não cabe debaixo da rampa com esta profundidade: escolher outra caixa ou outro lugar');
+    avisos.push('Com menos de 49 cm de profundidade, temos de confirmar contigo o lugar da caixa elétrica.');
+  }
   notas.push('A fonte indicada conta só com os trincos. Falta somar a luz, o controlador e a câmara');
-  const camara = pedido.camara === true;
+  const camara = pedido.camara === true, nc = v1.manta ? 3 : 2, ganchos = 4, cabecadas = v1.cabides === 3 ? 2 : 0;
+  const pecasV1 = [ // [peça, medida, quantidade]
+    ['Calha 2040 para acessórios', `${v1.calha} mm`, nc], ['Tampa da calha', '', 2 * nc], ['Espaçador de alumínio M5', 'Ø8 × 10 mm', 4 * nc],
+    ['Cabide gancho (impresso)', '', ganchos], ...(cabecadas ? [['Cabide de cabeçada (impresso)', '', cabecadas]] : []),
+    ...(v1.manta ? [['Braço da barra de manta (impresso)', '', 2], ['Tubo de alumínio da manta', `Ø25 × ${v1.manta.tubo} mm`, 1]] : []),
+    ['Luz RGB 12 V IP65, atrás', `${v1.luzTras.comp} mm`, 1], ['Luz RGB 12 V IP65, laterais', `${v1.luzLado.comp} mm`, 2],
+    ['Suporte da câmara com tampa (impresso)', '110 × 110 × 40 mm', 1], ['Cabo de 12 V da câmara e tampa da ranhura', '', 1], ...(camara ? [['Câmara IP de exterior, 12 V, por escolher', '', 1]] : []),
+    ['Cantoneira de fixação à boxe', '', 2], ['Caixa elétrica IP66', '280 × 190 × 130 mm', 1], ['Controlador, por escolher', `${N + 3} saídas: ${N} trincos e 3 da luz`, 1],
+    ['Parafuso M5 × 35 (calhas)', '', 4 * nc], ['Parafuso M5 × 16 (cabides e manta)', '', 4 * ganchos + 2 * cabecadas + (v1.manta ? 8 : 0)], ['Parafuso M5 × 25 (câmara)', '', 3], ['Parafuso M5 × 20 (cantoneiras)', '', 2],
+  ];
   return {
-    versao: '1.0',
+    versao: '1.0', v1, pecasV1,
     novidades: [
-      ['Cabides nas laterais', 'Sempre'], ['Luz RGB de estado', 'Sempre'], ['Controlador novo, com a agenda guardada no armário', 'Sempre'],
+      ['Cabides nas laterais', v1.manta ? 'Sempre, com barra de manta à direita' : 'Sempre, sem barra de manta nesta altura'], ['Luz RGB de estado', 'Sempre'], ['Controlador novo, com a agenda guardada no armário', 'Sempre'],
       ['Suporte da câmara com cabo de alimentação', 'Sempre'], ['Câmara', camara ? 'Pedida pelo cliente' : 'Não pedida'],
     ],
     ok: erros.length === 0, erros, avisos, notas,
-    medidas: { largura: L, profundidade: P, altura: H, niveis: N, passo, eixos, prateleira: prat },
+    medidas: { largura: L, profundidade: P, altura: H, niveis: N, passo, eixos, prateleira: prat,
+      larguraTotal: L + 113 + (v1.manta ? 134 : 91), alturaTotal: H + (camara ? 188 : 104) }, // com cabides, rodízios e câmara ou suporte
     peso: {
       maximoEspalhado: r1(maximo.espalhado), maximoDeUmLado: r1(maximo.deUmLado),
       cabePorVolume: r1(s.densidadeFeno * area * (passo - s.folgaFeno) / 1000),

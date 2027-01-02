@@ -26,7 +26,7 @@ async function versao1() {
   const m = criarArmario(calcular({}), { feno: .7, densidade: movel ? .45 : .8, camara: true, acessorios: true, logo: await carregarLogo('/img/GallopIT_horizontal_petroleo.svg') });
   s.cena.add(m.objeto);
   // [azimute, elevação, altura enquadrada, altura do alvo]
-  const vistas = { cabides: [.95, .12, 1, 1.2], luz: [.5, .16, 1.75, .82], controlador: [Math.PI - .4, .2, .6, .26], camara: [.45, .2, .66, 1.44] };
+  const vistas = { cabides: [1.05, .12, 1.15, 1.13], luz: [Math.PI - .75, .14, 1.85, .88], controlador: [Math.PI + .3, .2, .6, .26], camara: [-.8, .22, .66, 1.5] };
   let v = [...vistas.cabides], alvo = vistas.cabides, pedida = false;
   const pedir = () => { if (!pedida) { pedida = true; requestAnimationFrame(passo); } };
   function passo() {

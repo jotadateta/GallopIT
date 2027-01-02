@@ -5,7 +5,7 @@ export function dxfFolha(pecas, folha, diametro = 4.5) {
   ret(0, 0, folha.comp, folha.larg, 'FOLHA');
   for (const p of pecas) {
     ret(p.x, p.y, p.comp, p.larg, 'CORTE');
-    for (const [u, v] of p.furos) l.push('0', 'CIRCLE', '8', 'FUROS', '10', p.x + u, '20', p.y + v, '40', diametro / 2);
+    for (const [u, v, d = diametro] of p.furos) l.push('0', 'CIRCLE', '8', 'FUROS', '10', p.x + u, '20', p.y + v, '40', d / 2);
     l.push('0', 'TEXT', '8', 'TEXTO', '10', p.x + 20, '20', p.y + p.larg / 2, '40', 20, '1', p.nome.normalize('NFD').replace(/[^\x20-\x7e]/g, ''));
   }
   l.push('0', 'ENDSEC', '0', 'EOF');

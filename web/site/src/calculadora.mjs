@@ -21,7 +21,7 @@ function atualizar() {
   if ($('enviar')) $('enviar').disabled = !r.ok;
   if (r.peso) {
     $('a-feno').textContent = `Esta prateleira aguenta até ${n1(r.peso.maximoEspalhado)} kg bem espalhados. É uma estimativa, que confirmamos antes de fabricar.`;
-    $('r-altura').textContent = cm(r.medidas.altura + 62); $('r-total').textContent = `${n1(r.peso.total)} kg`; $('r-limite').textContent = `${n1(r.peso.maximoEspalhado)} kg`; $('r-trincos').textContent = r.automacao.trincos;
+    $('r-altura').textContent = cm(r.medidas.altura + 64); $('a-largura').textContent = `Com os cabides, ocupa ${cm(r.medidas.larguraTotal)}.`; $('a-altura').textContent = `Até ao topo ${pedido.camara ? 'da câmara' : 'do suporte'} são ${cm(r.medidas.alturaTotal)}.`; $('r-total').textContent = `${n1(r.peso.total)} kg`; $('r-limite').textContent = `${n1(r.peso.maximoEspalhado)} kg`; $('r-trincos').textContent = r.automacao.trincos;
     atual = r; vista?.mudar(r);
   } else for (const i of ['altura', 'total', 'limite', 'trincos']) $(`r-${i}`).textContent = '–';
   const u = new URLSearchParams({ niveis: base.niveis, feno: base.fenoPorNivel, largura: base.largura, profundidade: base.profundidade, passo: passoPedido, ...(base.camara ? { camara: 1 } : {}) });
