@@ -1,0 +1,58 @@
+<!doctype html>
+<html lang="pt-PT">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Calculadora: monta o teu armário GallopIT</title>
+<meta name="description" content="Escolhe prateleiras, peso e medidas, vê o armário em 3D e envia o projeto.">
+<meta name="theme-color" content="#142C40">
+<link rel="icon" href="/favicon.svg" type="image/svg+xml">
+<link rel="apple-touch-icon" href="/img/GallopIT_app_icon.png">
+<meta property="og:title" content="Calculadora: monta o teu armário GallopIT"><meta property="og:description" content="Escolhe prateleiras, peso e medidas, vê o armário em 3D e envia o projeto."><meta property="og:image" content="https://gallopit.alberlabs.pt/img/og.jpg"><meta property="og:type" content="website"><meta property="og:locale" content="pt_PT">
+<link rel="stylesheet" href="/estilo.css">
+<script type="module" src="/calculadora.js"></script>
+</head>
+<body>
+<a class="salto" href="#conteudo">Saltar para o conteúdo</a>
+<header class="topo">
+  <a href="/" aria-label="GallopIT, página inicial"><img src="/img/GallopIT_horizontal_branco.svg" alt="GallopIT" width="150" height="50"></a>
+  <nav aria-label="Principal"><a href="/#conceito">Conceito</a><a href="/#automacao">Automação</a><a href="/#renders">Renders</a><a class="botao" href="/calculadora/">Calculadora</a></nav>
+</header>
+<main class="calc" id="conteudo">
+  <form class="controlos" id="form" novalidate>
+    <h1>Monta o teu armário</h1>
+    <fieldset class="grupo"><legend>Quantas refeições leva de cada vez?</legend>
+      <div class="escolha" id="niveis"><label><input type="radio" name="niveis" value="1">1</label><label><input type="radio" name="niveis" value="2">2</label><label><input type="radio" name="niveis" value="3">3</label><label><input type="radio" name="niveis" value="4" checked>4</label><label><input type="radio" name="niveis" value="5">5</label><label><input type="radio" name="niveis" value="6">6</label></div>
+    </fieldset>
+    <div class="campo"><div class="linha"><label for="feno">Feno por refeição</label><output id="o-feno" for="feno"></output></div><input type="range" id="feno" min="0.5" max="3.5" step="0.1" value="1.5" aria-describedby="a-feno"><small id="a-feno"></small></div>
+    <div class="campo"><div class="linha"><label for="largura">Largura</label><output id="o-largura" for="largura"></output></div><input type="range" id="largura" min="460" max="760" step="10" value="640"></div>
+    <div class="campo"><div class="linha"><label for="profundidade">Profundidade</label><output id="o-profundidade" for="profundidade"></output></div><input type="range" id="profundidade" min="350" max="590" step="10" value="490"></div>
+    <div class="campo"><div class="linha"><label for="passo">Espaço entre prateleiras</label><output id="o-passo" for="passo"></output></div><input type="range" id="passo" min="150" max="400" step="10" value="250" aria-describedby="a-passo"><small id="a-passo">Sobe sozinho se o feno precisar de mais espaço.</small></div>
+    <div class="aviso" id="aviso" role="status"></div>
+
+    <section class="pedido" id="pedido">
+      <h2>Enviar o projeto</h2>
+      <p class="suave">Recebemos o armário tal como o vês e respondemos por email. Enviar não te obriga a comprar.</p>
+      <div class="campo"><label for="nome">Nome</label><input class="entrada" id="nome" name="nome" autocomplete="name" required maxlength="100" aria-describedby="f-nome"><span class="falha" id="f-nome"></span></div>
+      <div class="campo"><label for="email">Email</label><input class="entrada" id="email" name="email" type="email" autocomplete="email" required maxlength="200" aria-describedby="f-email"><span class="falha" id="f-email"></span></div>
+      <div class="dois">
+        <div class="campo"><label for="telefone">Telefone (opcional)</label><input class="entrada" id="telefone" name="telefone" type="tel" autocomplete="tel" maxlength="40"></div>
+        <div class="campo"><label for="quantidade">Quantos armários</label><input class="entrada" id="quantidade" name="quantidade" type="number" inputmode="numeric" min="1" max="200" value="1" aria-describedby="f-quantidade"><span class="falha" id="f-quantidade"></span></div>
+      </div>
+      <div class="campo"><label for="local">Localidade (opcional)</label><input class="entrada" id="local" name="local" autocomplete="address-level2" maxlength="120"></div>
+      <div class="campo"><label for="mensagem">Mensagem (opcional)</label><textarea class="entrada" id="mensagem" name="mensagem" rows="4" maxlength="2000"></textarea></div>
+      <div class="mel" aria-hidden="true"><label>Não preencher <input name="site" tabindex="-1" autocomplete="off"></label></div>
+      <small class="suave">Usamos estes dados só para responder ao teu pedido. São apagados ao fim de um ano, ou antes se pedires.</small>
+      <div class="aviso mau" id="falha-geral" role="alert"></div>
+      <button class="botao" id="enviar">Enviar o projeto</button>
+    </section>
+  </form>
+  <div class="palco">
+    <div class="vista"><canvas id="palco" role="img" aria-label="O teu armário em 3D. Arrasta para rodar."></canvas>
+      <div class="accoes"><button class="botao" type="button" id="abrir">Largar uma refeição</button><button class="botao" type="button" id="rodar">Ver por trás</button></div></div>
+    <dl class="numeros"><div><dt>Altura</dt><dd id="r-altura"></dd></div><div><dt>Feno no total</dt><dd id="r-total"></dd></div><div><dt>Limite por prateleira</dt><dd id="r-limite"></dd></div><div><dt>Trincos</dt><dd id="r-trincos"></dd></div></dl>
+  </div>
+</main>
+<footer><img src="/img/GallopIT_horizontal_branco.svg" alt="GallopIT" width="150" height="50" loading="lazy"><nav aria-label="Rodapé"><a href="/#conceito">Conceito</a><a href="/#automacao">Automação</a><a href="/#renders">Renders</a><a href="/calculadora/">Calculadora</a></nav><p>Automação para o mundo equestre.</p></footer>
+</body>
+</html>

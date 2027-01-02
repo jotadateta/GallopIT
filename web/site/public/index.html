@@ -1,0 +1,86 @@
+<!doctype html>
+<html lang="pt-PT">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>GallopIT: dispensador automático de feno</title>
+<meta name="description" content="Um armário com prateleiras que abrem sozinhas e largam cada refeição de feno à hora marcada. Feito à medida da tua cavalariça.">
+<meta name="theme-color" content="#142C40">
+<link rel="icon" href="/favicon.svg" type="image/svg+xml">
+<link rel="apple-touch-icon" href="/img/GallopIT_app_icon.png">
+<meta property="og:title" content="GallopIT: dispensador automático de feno"><meta property="og:description" content="Um armário com prateleiras que abrem sozinhas e largam cada refeição de feno à hora marcada. Feito à medida da tua cavalariça."><meta property="og:image" content="https://gallopit.alberlabs.pt/img/og.jpg"><meta property="og:type" content="website"><meta property="og:locale" content="pt_PT">
+<link rel="stylesheet" href="/estilo.css">
+<script type="module" src="/inicio.js"></script>
+</head>
+<body>
+<a class="salto" href="#conteudo">Saltar para o conteúdo</a>
+<header class="topo">
+  <a href="/" aria-label="GallopIT, página inicial"><img src="/img/GallopIT_horizontal_branco.svg" alt="GallopIT" width="150" height="50"></a>
+  <nav aria-label="Principal"><a href="/#conceito">Conceito</a><a href="/#automacao">Automação</a><a href="/#renders">Renders</a><a class="botao" href="/calculadora/">Calculadora</a></nav>
+</header>
+<main id="conteudo">
+<section class="heroi escuro">
+  <div class="texto">
+    <h1>Feno à hora certa, mesmo sem ninguém na cavalariça.</h1>
+    <p class="largo suave">O GallopIT é um armário com prateleiras que abrem sozinhas. Carregas o feno de uma vez e cada refeição cai quando marcaste.</p>
+    <a class="botao" href="/calculadora/">Montar o meu armário</a>
+  </div>
+  <img src="/img/hero.webp" width="1200" height="1500" alt="Armário GallopIT em policarbonato e alumínio, com a primeira dose de feno já no chão, à frente da saída." fetchpriority="high">
+</section>
+
+<section class="conceito" id="conceito">
+  <div class="palco"><canvas id="palco" role="img" aria-label="Armário visto de lado: as prateleiras abrem uma a uma, de baixo para cima, e o feno desce pela rampa."></canvas></div>
+  <ol class="passos">
+    <li data-passo="0"><div><h2>Carregas uma vez</h2><p>O armário abre por trás. Pões uma refeição em cada prateleira e fica pronto.</p></div></li>
+    <li data-passo="1"><div><h2>Um trinco segura cada prateleira</h2><p>De um lado há uma dobradiça, do outro um trinco elétrico. Enquanto o trinco estiver fechado, o feno não sai.</p></div></li>
+    <li data-passo="2"><div><h2>A gravidade faz o resto</h2><p>À hora marcada o trinco solta, a prateleira cai e o feno desce pela rampa até à saída. Não há motores a empurrar o feno.</p></div></li>
+    <li data-passo="3"><div><h2>Sempre de baixo para cima</h2><p>A prateleira de baixo abre primeiro. A seguinte usa o caminho que ficou livre, e assim até à última.</p></div></li>
+  </ol>
+</section>
+
+<section class="seccao auto" id="automacao">
+  <div class="texto">
+    <h2>A automação é igual em todos os tamanhos</h2>
+    <p class="largo">Um armário pequeno e um grande usam o mesmo controlador e a mesma app. Só muda o número de trincos: um por prateleira.</p>
+    <dl class="modos">
+      <div><dt>Agenda</dt><dd>Marcas as horas e o armário abre uma prateleira de cada vez.</dd></div>
+      <div><dt>Sequência</dt><dd>Escolhes o intervalo entre refeições.</dd></div>
+      <div><dt>Manual</dt><dd>Abres uma prateleira pelo telemóvel.</dd></div>
+    </dl>
+  </div>
+  <div class="quadro">
+    <svg id="esquema" viewBox="0 0 640 400" role="img" aria-label="A app fala com o controlador, e o controlador tem uma saída para cada trinco."></svg>
+    <div class="campo"><div class="linha"><label for="n-trincos">Prateleiras</label><output id="n-saida" for="n-trincos">4</output></div><input type="range" id="n-trincos" min="1" max="6" value="4"></div>
+  </div>
+</section>
+
+<section class="seccao medidas" id="medidas" style="padding-top:0">
+  <div class="cabeca"><div><h2>Feito à medida do teu espaço</h2><p class="largo suave">Escolhes as prateleiras, o peso e as medidas. A calculadora desenha o armário na hora e diz-te o que aguenta.</p></div><a class="botao" href="/calculadora/">Abrir a calculadora</a></div>
+  <img src="/img/tamanhos.webp" width="2000" height="1150" loading="lazy" alt="Três armários GallopIT lado a lado, com duas, quatro e cinco prateleiras.">
+</section>
+
+<section class="seccao escuro" id="renders">
+  <h2>Por dentro e por fora</h2>
+  <div class="galeria">
+    <figure class="g5"><img src="/img/frente.webp" width="1200" height="1500" loading="lazy" alt="Frente do armário, com a saída do feno em baixo."><figcaption>A frente, com a saída do feno em baixo</figcaption></figure>
+    <figure class="g7"><img src="/img/corte.webp" width="1200" height="1500" loading="lazy" alt="Armário sem um painel lateral, com a segunda prateleira a abrir e o feno a descer."><figcaption>A segunda refeição a cair, sem o painel lateral</figcaption></figure>
+    <figure class="g7"><img src="/img/trinco.webp" width="1500" height="1000" loading="lazy" alt="Prateleiras vazias com um trinco preto ao centro de cada uma."><figcaption>Um trinco por prateleira</figcaption></figure>
+    <figure class="g5"><img src="/img/carregar.webp" width="1200" height="1500" loading="lazy" alt="Parte de trás do armário, aberta, com feno nas quatro prateleiras."><figcaption>A parte de trás, por onde se carrega</figcaption></figure>
+  </div>
+</section>
+
+<section class="seccao estado">
+  <h2>Em que ponto está</h2>
+  <div><h3>Já existe</h3><ul><li>Protótipo montado, com quatro prateleiras</li><li>App para abrir à mão, em sequência ou por agenda</li><li>Modelo 3D que se adapta às medidas</li></ul></div>
+  <div><h3>A seguir</h3><ul><li>Ensaios de peso com feno verdadeiro</li><li>Luz de estado que se vê ao longe</li><li>Relógio próprio, para cumprir a agenda sem internet</li></ul></div>
+</section>
+
+<section class="seccao escuro fecho">
+  <h2>Monta o teu e envia-nos o projeto</h2>
+  <p class="largo suave">Recebemos as medidas exatas que escolheste e respondemos por email.</p>
+  <a class="botao" href="/calculadora/">Montar o meu armário</a>
+</section>
+</main>
+<footer><img src="/img/GallopIT_horizontal_branco.svg" alt="GallopIT" width="150" height="50" loading="lazy"><nav aria-label="Rodapé"><a href="/#conceito">Conceito</a><a href="/#automacao">Automação</a><a href="/#renders">Renders</a><a href="/calculadora/">Calculadora</a></nav><p>Automação para o mundo equestre.</p></footer>
+</body>
+</html>

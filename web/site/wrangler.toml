@@ -1,0 +1,22 @@
+name = "gallopit-site"
+main = "src/worker.mjs"
+compatibility_date = "2026-12-17"
+
+[assets]
+directory = "./dist"
+binding = "ASSETS"
+not_found_handling = "404-page"
+# A produção tem dados de clientes: passa sempre pela palavra-passe do Worker.
+run_worker_first = ["/api/*", "/producao*"]
+
+# Projetos enviados pelos clientes. O Wrangler cria o armazenamento no primeiro deploy.
+[[kv_namespaces]]
+binding = "PROJETOS"
+
+[[ratelimits]]
+name = "LIMITE"
+namespace_id = "1801"
+simple = { limit = 5, period = 60 }
+
+# Segredo a definir na Cloudflare: PRODUCAO_PASSWORD
+# Domínios: geridos no painel da Cloudflare, não aqui.
