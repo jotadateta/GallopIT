@@ -1,6 +1,8 @@
 name = "gallopit-site"
 main = "src/worker.mjs"
 compatibility_date = "2026-12-17"
+workers_dev = false
+preview_urls = false
 
 [assets]
 directory = "./dist"
@@ -9,9 +11,10 @@ not_found_handling = "404-page"
 # A produção tem dados de clientes: passa sempre pela palavra-passe do Worker.
 run_worker_first = ["/api/*", "/producao*"]
 
-# Projetos enviados pelos clientes. O Wrangler cria o armazenamento no primeiro deploy.
+# Projetos enviados pelos clientes.
 [[kv_namespaces]]
 binding = "PROJETOS"
+id = "47df6184be6f483cb42f5d80e4c11e51"
 
 [[ratelimits]]
 name = "LIMITE"

@@ -8,6 +8,7 @@ GallopIT é um dispensador automático de feno para boxes de cavalos. O armário
 | --- | --- | --- |
 | `firmware/` | Firmware do armário | ESP32, PlatformIO, Arduino, PubSubClient, ArduinoJson 6 |
 | `web/equilock-app/` | Painel web (controlo, sequência, agenda, auditoria, utilizadores) | React 19, Vite 6, Tailwind 4, mqtt.js, Supabase |
+| `web/site/` | Site público em gallopit.alberlabs.pt: conceito, calculadora de armários e área de produção (ver o README da pasta) | JS sem framework, three.js, Cloudflare Worker + KV |
 | `Python-Tester/` | Tester MQTT interativo para validar hardware | Python, paho-mqtt |
 | `docs/` | Protocolo MQTT, design system, capturas da UI, tarefas de hardware | |
 | `mqtt/` | Notas de configuração do broker | |
@@ -19,6 +20,7 @@ GallopIT é um dispensador automático de feno para boxes de cavalos. O armário
 - Relés Active-LOW nos GPIO 17, 5, 18, 19 (níveis 1 a 4); LED de estado no GPIO 2. Estado ARMADA/ABERTA guardado em NVS.
 - Sem Wi-Fi configurado, o ESP32 abre o AP `GallopIT-Setup-<MAC>` com portal em `http://192.168.4.1`.
 - Supabase: URL e chave publishable em `src/lib/supabaseClient.ts`; esquema em `supabase_schema_rbac.sql`. Papéis: DEVELOPER, CLIENT_ADMIN, OPERATOR. Sem Supabase, a app usa dados demo em `localStorage`.
+- Deploy do site: Worker `gallopit-site`, root `web/site`, a cada push no `main`. A app está em app.gallopit.alberlabs.pt.
 - Deploy da web app: Cloudflare Workers ligado ao GitHub, root `web/equilock-app`, build `npm run build`, deploy `npx wrangler deploy`. O nome da pasta é histórico; mudá-lo obriga a mudar o root no Cloudflare.
 
 ## Decisões para o próximo hardware/firmware
